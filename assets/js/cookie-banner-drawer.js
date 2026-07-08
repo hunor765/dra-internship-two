@@ -156,10 +156,26 @@ class CookieBannerDrawer {
   saveAndClose() {
     sessionStorage.setItem('cookie_drawer_consent', JSON.stringify(this.cookies));
     this.setServerCookies();
+    this.pushConsentEvent();
     this.closeDrawer();
     setTimeout(() => {
       document.getElementById('cookie-drawer-banner').remove();
     }, 300);
+  }
+
+  pushConsentEvent() {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: 'cookie_consent_update',
+      cookie_consent: {
+        essential: this.cookies.essential,
+        analytics: this.cookies.analytics,
+        marketing: this.cookies.marketing,
+        performance: this.cookies.performance
+      },
+      consent_timestamp: new Date().toISOString(),
+      consent_method: 'drawer_preferences'
+    });
   }
 
   setServerCookies() {

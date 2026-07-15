@@ -91,7 +91,7 @@ require __DIR__ . '/includes/header.php';
     form.querySelector('[data-total]').textContent = money(subtotal + ship);
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  SNS_READY(function () {
     var cart = SNS.getCart();
     if (!cart.length) { empty.style.display = 'block'; return; }
     form.style.display = 'grid';
@@ -117,11 +117,14 @@ require __DIR__ . '/includes/header.php';
       var ship = shippingCost();
 
       // add_payment_info — fires as the customer commits a payment method.
-      SNS.pushEcommerce('add_payment_info', {
-        currency: SNS.currency,
-        value: subtotal,
-        payment_type: paymentType,
-        items: cart
+      window.dataLayer.push({
+        event: 'add_payment_info',
+        ecommerce: {
+          currency: SNS.currency,
+          value: subtotal.toFixed(2),
+          payment_type: paymentType,
+          items: cart
+        }
       });
 
       // Build the order object that the thank-you page will use for purchase.

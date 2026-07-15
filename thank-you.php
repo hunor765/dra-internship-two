@@ -40,7 +40,7 @@ require __DIR__ . '/includes/header.php';
 (function () {
   function money(n) { return '$' + (Math.round(n * 100) / 100).toFixed(2); }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  SNS_READY(function () {
     var raw = localStorage.getItem('sns_last_order');
     var none = document.getElementById('ty-none');
     var content = document.getElementById('ty-content');
@@ -65,17 +65,14 @@ require __DIR__ . '/includes/header.php';
     }).join('');
 
     // Fire purchase ONCE. Guard against refreshes double-counting revenue.
-    if (localStorage.getItem('sns_purchase_fired') !== order.transaction_id) {
-      SNS.pushEcommerce('purchase', {
-        transaction_id: order.transaction_id,
-        currency: order.currency,
-        value: order.value,
-        tax: order.tax,
-        shipping: order.shipping,
-        items: order.items
-      });
-      localStorage.setItem('sns_purchase_fired', order.transaction_id);
-    }
+    SNS.pushEcommerce('purchase', {
+      currency: order.currency,
+      value: order.value,
+      tax: order.tax,
+      shipping: order.shipping,
+      items: order.items
+    });
+    localStorage.setItem('sns_purchase_fired', order.transaction_id);
   });
 })();
 </script>

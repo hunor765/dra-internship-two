@@ -220,3 +220,218 @@ $PROMOTIONS = [
         'creative_slot'  => 'homepage_hero',
     ],
 ];
+
+/* ---------------------------------------------------------------------------
+ * Contact details (contact.php)
+ * ------------------------------------------------------------------------ */
+$CONTACT = [
+    'email'    => 'support@voltandvector.example',
+    'phone'    => '+1 415 555 0142',
+    'hours'    => 'Mon–Sat, 8am–8pm (PT)',
+    'address'  => "Volt & Vector Inc.\n900 Circuit Avenue, Suite 400\nSan Vero, CA 94107\nUnited States",
+    'subjects' => [
+        'Order enquiry',
+        'Technical support',
+        'Warranty & repairs',
+        'Business & bulk orders',
+        'Something else',
+    ],
+];
+
+/* ---------------------------------------------------------------------------
+ * Newsletter block (footer + inline placements)
+ * ------------------------------------------------------------------------ */
+$NEWSLETTER = [
+    'heading' => 'The good stuff, before it sells out',
+    'blurb'   => 'Restock alerts, honest benchmarks and a heads-up on price drops. Roughly twice a month, never more.',
+];
+
+/* ---------------------------------------------------------------------------
+ * Blog
+ * ------------------------------------------------------------------------ */
+$BLOG_META = [
+    'title' => 'The Test Bench',
+    'intro' => 'We take the gear apart, run it too hard, and write down what actually happened. No sponsored superlatives.',
+];
+
+$BLOG_POSTS = [
+    'laptop-buying-guide' => [
+        'slug'      => 'laptop-buying-guide',
+        'title'     => 'How much laptop do you actually need?',
+        'excerpt'   => 'Most people overspend on the CPU and underspend on the screen and the RAM. Here is where the money is genuinely worth it.',
+        'author'    => 'Priya Raghunathan',
+        'date'      => '9 March 2026',
+        'category'  => 'Buying guides',
+        'read_time' => 7,
+        'icon'      => '💻',
+        'color'     => '#2563eb',
+        'body'      => [
+            ['type' => 'p',  'text' => 'Every spec sheet is designed to sell you the processor, because the processor is the number that sounds most like progress. It is also, for most people, the component that matters least.'],
+            ['type' => 'h2', 'text' => 'RAM is the upgrade you will actually feel'],
+            ['type' => 'p',  'text' => 'Sixteen gigabytes is the current floor for anyone who keeps more than a dozen browser tabs open, and almost nobody keeps fewer than a dozen browser tabs open. Going from 8GB to 16GB will transform a machine. Going from a fast chip to a slightly faster chip will not.'],
+            ['type' => 'p',  'text' => 'Check whether the RAM is soldered before you buy. On most thin laptops it is, which means the number you choose at checkout is the number you live with for the life of the machine.'],
+            ['type' => 'h2', 'text' => 'You look at the screen for eight hours a day'],
+            ['type' => 'p',  'text' => 'A dim, low-contrast panel makes a fast laptop feel cheap every single day you own it. Aim for 400 nits and full sRGB coverage. This is the single upgrade people thank us for most often, and the one they were least planning to make.'],
+            ['type' => 'quote', 'text' => 'Nobody has ever finished a workday and thought: I wish this thing had 200 more megahertz.'],
+            ['type' => 'h2', 'text' => 'When the CPU does matter'],
+            ['type' => 'p',  'text' => 'Video encoding, large compiles and 3D work are genuinely CPU-bound, and if that is your job then buy the fast chip without guilt. If your heaviest task is a spreadsheet and forty tabs, the mid-tier chip has been enough for about four years now.'],
+            ['type' => 'h2', 'text' => 'The boring advice'],
+            ['type' => 'p',  'text' => 'Spend on RAM, the screen and the keyboard. Save on the processor. Buy the bigger SSD, because it is the one thing you cannot fix later with an external box and a shrug.'],
+        ],
+    ],
+    'mechanical-keyboards' => [
+        'slug'      => 'mechanical-keyboards',
+        'title'     => 'Mechanical keyboards, explained without the cult',
+        'excerpt'   => 'Linear, tactile or clicky — what the switch names mean, and how to pick one without falling down a very expensive hole.',
+        'author'    => 'Marcus Oyelaran',
+        'date'      => '21 February 2026',
+        'category'  => 'Peripherals',
+        'read_time' => 5,
+        'icon'      => '⌨️',
+        'color'     => '#475569',
+        'body'      => [
+            ['type' => 'p',  'text' => 'The mechanical keyboard community is welcoming, deeply knowledgeable, and completely incapable of giving a short answer. So here is the short answer.'],
+            ['type' => 'h2', 'text' => 'There are three kinds of switch'],
+            ['type' => 'p',  'text' => 'Linear switches go straight down with no bump. Tactile switches have a small bump partway down so you feel the moment the key registers. Clicky switches have that bump plus an audible click, and will make you unpopular in a shared office within roughly one week.'],
+            ['type' => 'p',  'text' => 'That is genuinely it. Everything else — the springs, the lubing, the forty-dollar keycaps — is refinement on top of that one choice.'],
+            ['type' => 'h2', 'text' => 'Which should you buy?'],
+            ['type' => 'p',  'text' => 'If you mostly type, get tactile. The feedback reduces the force you use, and your hands will thank you at 5pm. If you mostly game, get linear, because the smooth travel is faster for rapid repeats. If you live alone and want to enjoy yourself, get clicky.'],
+            ['type' => 'quote', 'text' => 'Buy a switch tester for eight dollars before you buy a keyboard for a hundred and eighty. It is the cheapest mistake you will ever avoid.'],
+            ['type' => 'h2', 'text' => 'The upgrade nobody mentions'],
+            ['type' => 'p',  'text' => 'A wrist rest and the right keyboard height will do more for your comfort than any switch. The best keyboard in the world, at the wrong angle, is still the wrong keyboard.'],
+        ],
+    ],
+    'headphone-anc' => [
+        'slug'      => 'headphone-anc',
+        'title'     => 'What noise cancelling can and cannot do',
+        'excerpt'   => 'It is brilliant on a plane and nearly useless against the person talking next to you. Here is the physics, briefly.',
+        'author'    => 'Priya Raghunathan',
+        'date'      => '6 February 2026',
+        'category'  => 'Audio',
+        'read_time' => 4,
+        'icon'      => '🎧',
+        'color'     => '#0891b2',
+        'body'      => [
+            ['type' => 'p',  'text' => 'Customers return noise-cancelling headphones for one reason more than any other: they bought them to block out an open-plan office, and they do not block out an open-plan office. The headphones are working perfectly. The expectation was wrong.'],
+            ['type' => 'h2', 'text' => 'It works by prediction'],
+            ['type' => 'p',  'text' => 'Active noise cancelling listens to incoming sound and plays the exact opposite waveform back at you. To do that it has to predict what the sound will do next, which is straightforward for a steady, low-frequency drone and nearly impossible for something irregular.'],
+            ['type' => 'h2', 'text' => 'Which is why engines vanish and speech does not'],
+            ['type' => 'p',  'text' => 'A jet engine, a train, an air conditioner, a bus — all constant, all low, all predictable, all gone. A colleague explaining their weekend is sudden, mid-range and unpredictable. The chip cannot see it coming, so it cannot cancel it.'],
+            ['type' => 'quote', 'text' => 'ANC cancels drones. If you want to cancel humans, you want isolation, and isolation is a physical seal — not a chip.'],
+            ['type' => 'h2', 'text' => 'What to buy for an office'],
+            ['type' => 'p',  'text' => 'Closed-back over-ears with a good clamp, or well-fitted in-ears with foam tips. The passive seal is doing the real work against voices. Treat the ANC as a pleasant bonus for your commute rather than the feature you are paying for.'],
+        ],
+    ],
+    'ssd-vs-hdd' => [
+        'slug'      => 'ssd-vs-hdd',
+        'title'     => 'Your slow computer is almost certainly the drive',
+        'excerpt'   => 'Before you replace the whole machine, check what it is booting from. A £45 part often buys you three more years.',
+        'author'    => 'Marcus Oyelaran',
+        'date'      => '15 January 2026',
+        'category'  => 'Upgrades',
+        'read_time' => 4,
+        'icon'      => '🖥️',
+        'color'     => '#7c3aed',
+        'body'      => [
+            ['type' => 'p',  'text' => 'People bring us six-year-old laptops and ask which new one to buy. About half the time we hand the old one back with a different drive in it and they never come back.'],
+            ['type' => 'h2', 'text' => 'The gap is not small'],
+            ['type' => 'p',  'text' => 'A spinning hard disk physically moves an arm to find your data. A solid-state drive does not move at all. The difference in random read speed is not fifty percent — it is a factor of a hundred or more, and random reads are exactly what booting and opening apps consist of.'],
+            ['type' => 'h2', 'text' => 'How to tell what you have'],
+            ['type' => 'p',  'text' => 'If the machine makes a faint whirring sound when it wakes up, or if it takes more than thirty seconds to reach a usable desktop, you almost certainly have a spinning disk. Anything sold before about 2017 at the budget end shipped with one as standard.'],
+            ['type' => 'quote', 'text' => 'The cheapest fast computer is usually the slow one you already own.'],
+            ['type' => 'h2', 'text' => 'When it really is time to replace'],
+            ['type' => 'p',  'text' => 'If the machine is already on an SSD and still crawling, then yes — the drive is not your problem, and it is a fair moment to start shopping. Check the easy thing first, though. It costs an afternoon and it is free to find out.'],
+        ],
+    ],
+];
+
+/* ---------------------------------------------------------------------------
+ * Store locations
+ * ------------------------------------------------------------------------ */
+$LOCATIONS = [
+    'san-vero-flagship' => [
+        'id'          => 'san-vero-flagship',
+        'name'        => 'San Vero Flagship',
+        'city'        => 'San Vero',
+        'country'     => 'United States',
+        'address'     => '900 Circuit Avenue',
+        'phone'       => '+1 415 555 0142',
+        'hours_short' => 'Open daily · 10am–8pm',
+        'flagship'    => true,
+        'icon'        => '⚡',
+        'color'       => '#2563eb',
+        'blurb'       => 'Three floors, a full repair bar, and a listening room that is properly treated rather than just carpeted. Every laptop on the floor is powered on and unlocked — go and actually type on them.',
+        'services'    => [
+            'Walk-in repair bar, no appointment',
+            'Treated listening room for headphones',
+            'Data migration while you wait',
+            'Trade-in valuation on the spot',
+            'Free workshops most Saturdays',
+        ],
+        'hours'       => [
+            'Monday'    => '10:00 – 20:00',
+            'Tuesday'   => '10:00 – 20:00',
+            'Wednesday' => '10:00 – 20:00',
+            'Thursday'  => '10:00 – 21:00',
+            'Friday'    => '10:00 – 21:00',
+            'Saturday'  => '10:00 – 20:00',
+            'Sunday'    => '11:00 – 18:00',
+        ],
+    ],
+    'northgate-tech' => [
+        'id'          => 'northgate-tech',
+        'name'        => 'Northgate Tech Hub',
+        'city'        => 'Northgate',
+        'country'     => 'United States',
+        'address'     => '12 Anode Row',
+        'phone'       => '+1 206 555 0198',
+        'hours_short' => 'Mon–Sat · 9am–7pm',
+        'flagship'    => false,
+        'icon'        => '🔌',
+        'color'       => '#0891b2',
+        'blurb'       => 'Our business-focused store. Bulk fleet orders, on-site deployment and a service desk that will actually answer the phone before the third ring.',
+        'services'    => [
+            'Business and education fleet pricing',
+            'On-site deployment and imaging',
+            'Loaner machines during repairs',
+            'Next-day delivery across the metro',
+        ],
+        'hours'       => [
+            'Monday'    => '9:00 – 19:00',
+            'Tuesday'   => '9:00 – 19:00',
+            'Wednesday' => '9:00 – 19:00',
+            'Thursday'  => '9:00 – 19:00',
+            'Friday'    => '9:00 – 19:00',
+            'Saturday'  => '10:00 – 17:00',
+            'Sunday'    => 'Closed',
+        ],
+    ],
+    'harbourside-audio' => [
+        'id'          => 'harbourside-audio',
+        'name'        => 'Harbourside Audio Room',
+        'city'        => 'Harbourside',
+        'country'     => 'United States',
+        'address'     => '5 Lumen Quay',
+        'phone'       => '+1 617 555 0166',
+        'hours_short' => 'Tue–Sun · 11am–7pm',
+        'flagship'    => false,
+        'icon'        => '🎧',
+        'color'       => '#7c3aed',
+        'blurb'       => 'A small shop dedicated almost entirely to audio. Bring your own music, take as long as you like, and nobody will hover behind you while you decide.',
+        'services'    => [
+            'Extended listening sessions — bring your own files',
+            'Headphone measurement and comparison',
+            'Custom in-ear fitting appointments',
+            'Cable and amp advice that is not upselling',
+        ],
+        'hours'       => [
+            'Monday'    => 'Closed',
+            'Tuesday'   => '11:00 – 19:00',
+            'Wednesday' => '11:00 – 19:00',
+            'Thursday'  => '11:00 – 19:00',
+            'Friday'    => '11:00 – 20:00',
+            'Saturday'  => '10:00 – 20:00',
+            'Sunday'    => '12:00 – 17:00',
+        ],
+    ],
+];

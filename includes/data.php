@@ -12,6 +12,7 @@
 $STORE = [
     'name'     => 'Volt & Vector',
     'currency' => 'USD',
+    'icon'     => '💻',
 ];
 
 /* ---------------------------------------------------------------------------
@@ -70,6 +71,17 @@ $PRODUCTS = [
             ['id' => '1tb',   'name' => '1TB SSD'],
             ['id' => '2tb',   'name' => '2TB SSD'],
         ],
+        'options' => [
+            ['id' => 'memory', 'label' => 'Memory', 'choices' => [
+                ['id' => '16', 'name' => '16GB RAM', 'price' => 0],
+                ['id' => '32', 'name' => '32GB RAM', 'price' => 150.00],
+                ['id' => '64', 'name' => '64GB RAM', 'price' => 400.00],
+            ]],
+            ['id' => 'warranty', 'label' => 'Warranty', 'choices' => [
+                ['id' => '1yr', 'name' => '1-year standard',   'price' => 0],
+                ['id' => '3yr', 'name' => '3-year extended',    'price' => 99.00],
+            ]],
+        ],
     ],
     'SKU-DSK-002' => [
         'id'       => 'SKU-DSK-002',
@@ -93,6 +105,16 @@ $PRODUCTS = [
             ['id' => 'stand', 'name' => 'Standard Stand'],
             ['id' => 'arm',   'name' => 'Ergo Arm Mount'],
         ],
+        'options' => [
+            ['id' => 'refresh', 'label' => 'Refresh rate', 'choices' => [
+                ['id' => '60',  'name' => '60Hz',  'price' => 0],
+                ['id' => '144', 'name' => '144Hz', 'price' => 40.00],
+            ]],
+            ['id' => 'cables', 'label' => 'Cable pack', 'choices' => [
+                ['id' => 'none',  'name' => 'No extra cables',   'price' => 0],
+                ['id' => 'bundle', 'name' => '+ HDMI & DP pack',  'price' => 12.00],
+            ]],
+        ],
     ],
 
     /* ---- Phones & Tablets --------------------------------------------- */
@@ -108,6 +130,16 @@ $PRODUCTS = [
             ['id' => '128gb', 'name' => '128GB'],
             ['id' => '256gb', 'name' => '256GB'],
             ['id' => '512gb', 'name' => '512GB'],
+        ],
+        'options' => [
+            ['id' => 'protection', 'label' => 'Protection', 'choices' => [
+                ['id' => 'none',   'name' => 'No extras',              'price' => 0],
+                ['id' => 'bundle', 'name' => '+ Case & screen guard',  'price' => 29.00],
+            ]],
+            ['id' => 'care', 'label' => 'Care plan', 'choices' => [
+                ['id' => 'none', 'name' => 'No care plan',   'price' => 0],
+                ['id' => '2yr',  'name' => '+ 2-year care',    'price' => 79.00],
+            ]],
         ],
     ],
     'SKU-TAB-005' => [
@@ -146,6 +178,16 @@ $PRODUCTS = [
         'variants' => [
             ['id' => 'black', 'name' => 'Midnight Black'],
             ['id' => 'white', 'name' => 'Arctic White'],
+        ],
+        'options' => [
+            ['id' => 'engraving', 'label' => 'Engraving', 'choices' => [
+                ['id' => 'none',     'name' => 'No engraving', 'price' => 0],
+                ['id' => 'initials', 'name' => 'Initials',     'price' => 8.00],
+            ]],
+            ['id' => 'case', 'label' => 'Carry case', 'choices' => [
+                ['id' => 'soft', 'name' => 'Soft pouch',        'price' => 0],
+                ['id' => 'hard', 'name' => '+ Hard travel case',  'price' => 15.00],
+            ]],
         ],
     ],
     'SKU-EAR-008' => [
@@ -186,6 +228,16 @@ $PRODUCTS = [
             ['id' => 'brown', 'name' => 'Brown (Tactile)'],
             ['id' => 'blue',  'name' => 'Blue (Clicky)'],
         ],
+        'options' => [
+            ['id' => 'keycaps', 'label' => 'Keycaps', 'choices' => [
+                ['id' => 'standard', 'name' => 'Standard PBT',  'price' => 0],
+                ['id' => 'premium',  'name' => 'Premium doubleshot', 'price' => 25.00],
+            ]],
+            ['id' => 'wristrest', 'label' => 'Wrist rest', 'choices' => [
+                ['id' => 'none', 'name' => 'No wrist rest',    'price' => 0],
+                ['id' => 'wood', 'name' => '+ Walnut wrist rest', 'price' => 19.00],
+            ]],
+        ],
     ],
     'SKU-MOU-011' => [
         'id'       => 'SKU-MOU-011',
@@ -210,6 +262,18 @@ $PRODUCTS = [
 ];
 
 /* ---------------------------------------------------------------------------
+ * Coupon / promo codes (advanced ecommerce).
+ *
+ * Applied on the cart; the code + discount ride through begin_checkout,
+ * add_shipping_info, add_payment_info and purchase as the GA4 `coupon` param,
+ * and the discount reduces the order value.
+ * ------------------------------------------------------------------------ */
+$COUPONS = [
+    'VOLT10' => ['code' => 'VOLT10', 'type' => 'percent', 'amount' => 10,    'label' => '10% off your order'],
+    'TECH20' => ['code' => 'TECH20', 'type' => 'fixed',   'amount' => 20.00, 'label' => '$20 off your order'],
+];
+
+/* ---------------------------------------------------------------------------
  * Promotions (used for view_promotion / select_promotion events)
  * ------------------------------------------------------------------------ */
 $PROMOTIONS = [
@@ -218,6 +282,29 @@ $PROMOTIONS = [
         'promotion_name' => 'Summer Tech Sale',
         'creative_name'  => 'hero_banner',
         'creative_slot'  => 'homepage_hero',
+    ],
+];
+
+/* ---------------------------------------------------------------------------
+ * Product personalization quiz (quiz.php)
+ *
+ * Four questions; on completion the client picks a random handful of products
+ * from the catalog as "recommendations" and fires quiz_complete +
+ * view_item_list. The answers themselves don't filter — the match is random.
+ * ------------------------------------------------------------------------ */
+$QUIZ = [
+    'id'               => 'tech_finder',
+    'nav_label'        => 'Tech finder',
+    'title'            => 'Find your next gadget',
+    'intro'            => 'Answer four quick questions and we\'ll pull a few things from the shop that could be a good fit.',
+    'result_list_id'   => 'quiz_recommendations',
+    'result_list_name' => 'Quiz Recommendations',
+    'result_count'     => 3,
+    'questions'        => [
+        ['id' => 'use',      'q' => 'What are you shopping for?',   'a' => ['Work & productivity', 'Gaming', 'Everyday carry', 'A gift']],
+        ['id' => 'priority', 'q' => 'What matters most?',           'a' => ['Raw performance', 'Battery life', 'Portability', 'Price']],
+        ['id' => 'level',    'q' => 'Which describes you?',         'a' => ['Power user', 'Casual user', 'Creative pro', 'Just getting started']],
+        ['id' => 'budget',   'q' => 'Your budget?',                 'a' => ['Under $100', '$100–$500', '$500–$1000', 'Sky\'s the limit']],
     ],
 ];
 

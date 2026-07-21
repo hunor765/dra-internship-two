@@ -522,3 +522,145 @@ $LOCATIONS = [
         ],
     ],
 ];
+
+/* ---------------------------------------------------------------------------
+ * DOWNLOADABLE DOCUMENTS
+ *
+ * Each entry is rendered to a real PDF on demand by download.php (see
+ * includes/pdf.php) — nothing binary is committed. A document either belongs
+ * to a product ('product' => SKU) and shows on that product page, or is
+ * site-wide ('product' => null) and shows only in the resource centre.
+ *
+ * 'type' and 'label' ride along on the file_download event so downloads can be
+ * segmented in GA4 by what kind of document was taken.
+ * ------------------------------------------------------------------------- */
+$DOCUMENTS = [
+    'spec-aurora-ultrabook' => [
+        'id'      => 'spec-aurora-ultrabook',
+        'title'   => 'Aurora 14 Ultrabook — Technical Specification',
+        'label'   => 'Technical specification',
+        'type'    => 'technical_spec',
+        'product' => 'SKU-LAP-001',
+        'file'    => 'aurora-14-ultrabook-spec.pdf',
+        'summary' => 'Processor, memory, display, ports, battery and thermal design, in full.',
+        'sections' => [
+            ['heading' => 'Processor and memory', 'body' => [
+                '- CPU: 10-core hybrid, 4 performance and 6 efficiency cores, 4.7GHz boost.',
+                '- Memory: 16GB LPDDR5-6400, soldered. Not user-upgradable.',
+                '- Storage: 512GB NVMe PCIe 4.0 in a single M.2 2280 slot, replaceable.',
+            ]],
+            ['heading' => 'Display', 'body' => [
+                '- 14.0in IPS, 2880 x 1800, 120Hz variable refresh.',
+                '- 400 nits typical, 500 nits peak. 100% sRGB, 95% DCI-P3.',
+                'The panel is matte-coated. Colour calibration is applied per unit at the factory and the profile ships on the recovery partition.',
+            ]],
+            ['heading' => 'Ports and connectivity', 'body' => [
+                '- 2 x USB-C (both support 40Gbps data, DisplayPort 2.1 and 100W charging).',
+                '- 1 x USB-A 10Gbps, 1 x HDMI 2.1, 3.5mm combo audio.',
+                '- Wi-Fi 7, Bluetooth 5.4. No wired Ethernet.',
+                'Both USB-C ports are on the left side. Charging from either is identical; there is no preferred port.',
+            ]],
+            ['heading' => 'Power and thermals', 'body' => [
+                'Battery is 61Wh, rated 14 hours of mixed use and 11 hours of sustained video playback. Supplied charger is 65W USB-C PD; the machine will charge from any PD source at 30W or above, more slowly.',
+                'Sustained load runs the fans to 38dBA at one metre. The chassis is rated for a 35C ambient; above that the CPU will hold a lower boost clock by design rather than throttling abruptly.',
+            ]],
+        ],
+    ],
+
+    'quickstart-halcyon-x5' => [
+        'id'      => 'quickstart-halcyon-x5',
+        'title'   => 'Halcyon X5 Smartphone — Quick Start Guide',
+        'label'   => 'Quick start guide',
+        'type'    => 'quick_start',
+        'product' => 'SKU-PHN-004',
+        'file'    => 'halcyon-x5-quick-start.pdf',
+        'summary' => 'First boot, transferring your data, eSIM setup and the settings worth changing on day one.',
+        'sections' => [
+            ['heading' => 'First boot', 'body' => [
+                'Charge to at least 30% before the first start — the setup process will not begin below 15%. Hold the side button for three seconds to power on.',
+                'Setup will ask for a Wi-Fi network before it offers a data transfer. Skipping Wi-Fi is possible but the transfer step will then be unavailable until you finish setup.',
+            ]],
+            ['heading' => 'Moving from another phone', 'body' => [
+                '- From another Halcyon device: hold the two phones within 10cm and follow the prompt.',
+                '- From an Android device: use the supplied USB-C to USB-C cable.',
+                '- From an iPhone: install the Halcyon Move app on the iPhone first, then choose "Transfer from iOS" during setup.',
+                'A transfer moves messages, contacts, photos and app data where the app supports it. It does not move saved passwords or two-factor authenticator seeds; export those separately before you wipe the old device.',
+            ]],
+            ['heading' => 'eSIM', 'body' => [
+                'The X5 has one physical nano-SIM tray and two eSIM slots, with any two active at once. Scan the QR code your carrier provided under Settings > Network > Add eSIM.',
+                'Keep the activation code. Removing an eSIM profile from the phone does not release it at the carrier, and re-adding it usually needs the original code.',
+            ]],
+            ['heading' => 'Worth changing on day one', 'body' => [
+                '- Battery > Charge limit: capping at 85% materially extends cell life if you mostly charge overnight.',
+                '- Display > Refresh rate: adaptive is the default; locking to 60Hz gains roughly 90 minutes of screen time.',
+                '- Privacy > App permissions: review location access, which several preinstalled apps request as "always".',
+            ]],
+        ],
+    ],
+
+    'warranty-sonik-nc700' => [
+        'id'      => 'warranty-sonik-nc700',
+        'title'   => 'Sonik NC700 Headphones — Warranty Terms',
+        'label'   => 'Warranty terms',
+        'type'    => 'warranty',
+        'product' => 'SKU-HPN-007',
+        'file'    => 'sonik-nc700-warranty.pdf',
+        'summary' => 'What the two-year cover includes, what it excludes, and how to open a claim.',
+        'sections' => [
+            ['heading' => 'Cover', 'body' => [
+                'Two years from the date of purchase against manufacturing defects, including drivers, the active noise cancellation module, the charging port and the folding hinges.',
+                'Cover is against defects, not wear. Earpad foam and the headband cushion are consumables and are excluded after 90 days.',
+            ]],
+            ['heading' => 'Battery', 'body' => [
+                'The battery is covered for two years against failure to charge, and for 18 months against capacity falling below 70% of the rated 30 hours. Capacity claims require a diagnostic report, which any service centre can generate in about ten minutes.',
+            ]],
+            ['heading' => 'Exclusions', 'body' => [
+                '- Liquid damage. These headphones carry no IP rating.',
+                '- Damage from a drop or crush, including cracked hinges with matching case damage.',
+                '- Units opened by anyone other than an authorised service centre.',
+                '- Cosmetic wear that does not affect function.',
+            ]],
+            ['heading' => 'Making a claim', 'body' => [
+                'Contact the store with your order number. You do not need the original packaging, but you do need proof of purchase — the order confirmation email is sufficient.',
+                'Approved claims are repaired or replaced within 14 working days. Replacements may be refurbished units of equal or better condition; the remaining warranty carries over rather than restarting.',
+            ]],
+        ],
+    ],
+
+    'compatibility-matrix' => [
+        'id'      => 'compatibility-matrix',
+        'title'   => 'Accessory & Charger Compatibility Matrix',
+        'label'   => 'Compatibility matrix',
+        'type'    => 'compatibility_guide',
+        'product' => null,
+        'file'    => 'volt-and-vector-compatibility-matrix.pdf',
+        'summary' => 'Which chargers, cables, docks and audio accessories work with which devices.',
+        'sections' => [
+            ['heading' => 'Charging', 'body' => [
+                'Every device in the range charges over USB-C Power Delivery. Wattage determines speed, never compatibility — a 30W charger will run a laptop, just slowly.',
+                '- Laptops: 65W recommended, 45W minimum for charging under load.',
+                '- Phones and tablets: 30W reaches the rated fast-charge speed. Higher does nothing.',
+                '- Headphones and watches: any wattage. These negotiate down to 5W regardless.',
+            ]],
+            ['heading' => 'Video output', 'body' => [
+                'USB-C video output requires DisplayPort Alt Mode, which the laptops and tablets have and the phones do not. A USB-C hub with an HDMI port will not produce a picture from a phone; this is a limitation of the phone, not the hub.',
+                'The 4K monitor accepts one 4K120 input over DisplayPort 2.1 or two 4K60 inputs over HDMI 2.1 simultaneously.',
+            ]],
+            ['heading' => 'Audio', 'body' => [
+                'All audio products support Bluetooth 5.3 with SBC and AAC. The higher-bandwidth LDAC and aptX codecs are supported by the headphones and the phones, but not by the laptops, which will fall back to AAC automatically.',
+                'Multipoint pairing (two devices at once) is available on the NC700 headphones only.',
+            ]],
+        ],
+    ],
+
+    'catalogue-current' => [
+        'id'      => 'catalogue-current',
+        'title'   => 'Volt & Vector — Product Catalogue',
+        'label'   => 'Product catalogue',
+        'type'    => 'catalogue',
+        'product' => null,
+        'file'    => 'volt-and-vector-catalogue.pdf',
+        'summary' => 'The full range with prices, in a printable list.',
+        'sections' => [],   // built from the live catalogue by download.php
+    ],
+];

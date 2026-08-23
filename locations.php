@@ -1,80 +1,38 @@
 <?php
 /**
- * Store locator — index of all physical locations.
- *
- * dataLayer events:
- *   - view_location_list (on load, queued in the <head>)
- *   - select_location    (on store card click, from content.js)
+ * Stores & workshops index. No dataLayer events.
  */
 require_once __DIR__ . '/includes/functions.php';
-
-$PAGE_TITLE = 'Store locations';
-
-$stores = [];
-$i = 1;
-foreach ($LOCATIONS as $loc) {
-    $stores[] = [
-        'store_id'      => $loc['id'],
-        'store_name'    => $loc['name'],
-        'store_city'    => $loc['city'],
-        'store_country' => $loc['country'],
-        'index'         => $i,
-    ];
-    $i++;
-}
-
-$PAGE_DATALAYER = [[
-    'event'       => 'view_location_list',
-    'list_name'   => 'Store Locator',
-    'store_count' => count($stores),
-    'stores'      => $stores,
-]];
-
+$PAGE_TITLE = 'Stores & workshops';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<nav class="breadcrumb">
-  <a href="/index.php">Home</a> / Locations
-</nav>
+<nav class="trail"><a href="/index.php">Home</a> / Stores</nav>
 
-<h1>Find a store</h1>
-<p class="muted" style="max-width:62ch;">
-  <?= count($LOCATIONS) ?> (entirely fictional) shops where you can see everything
-  in person. Every one has free returns and staff who genuinely enjoy talking shop.
+<div class="bar">
+  <h1>Stores &amp; workshops</h1>
+  <span class="bar__note"><?= count($LOCATIONS) ?> sites · NL &amp; BE</span>
+</div>
+<p class="muted" style="max-width:60ch;margin-bottom:30px;">
+  Three sites, all with a workshop. Amsterdam has the fit studio, the wheel bench
+  and the demo fleet; the others handle everything short of suspension internals.
 </p>
 
-<div class="location-grid">
+<div class="sites">
   <?php foreach ($LOCATIONS as $loc): ?>
-    <article class="location-card">
-      <div class="location-card__head" style="background:linear-gradient(135deg,<?= $loc['color'] ?>22,<?= $loc['color'] ?>55);">
-        <span class="location-card__icon"><?= $loc['icon'] ?></span>
+    <article class="site">
+      <div class="site__top">
+        <span class="site__icon"><?= $loc['icon'] ?></span>
         <?php if (!empty($loc['flagship'])): ?>
-          <span class="location-card__badge">Flagship</span>
+          <span class="site__flag">HQ</span>
         <?php endif; ?>
       </div>
-
-      <div class="location-card__body">
-        <h3>
-          <a href="/location.php?id=<?= urlencode($loc['id']) ?>"
-             data-select-location
-             data-store-id="<?= htmlspecialchars($loc['id']) ?>"
-             data-store-name="<?= htmlspecialchars($loc['name']) ?>"
-             data-store-city="<?= htmlspecialchars($loc['city']) ?>"><?= htmlspecialchars($loc['name']) ?></a>
-        </h3>
-        <p class="muted"><?= htmlspecialchars($loc['address']) ?></p>
-        <p class="muted"><?= htmlspecialchars($loc['city']) ?>, <?= htmlspecialchars($loc['country']) ?></p>
-
-        <div class="location-card__meta">
-          <span class="location-card__hours"><?= htmlspecialchars($loc['hours_short']) ?></span>
-        </div>
-
-        <a class="btn btn--ghost btn--block" style="margin-top:14px;"
-           href="/location.php?id=<?= urlencode($loc['id']) ?>"
-           data-select-location
-           data-store-id="<?= htmlspecialchars($loc['id']) ?>"
-           data-store-name="<?= htmlspecialchars($loc['name']) ?>"
-           data-store-city="<?= htmlspecialchars($loc['city']) ?>">Store details</a>
-      </div>
+      <h3><a href="/location.php?id=<?= urlencode($loc['id']) ?>"><?= htmlspecialchars($loc['name']) ?></a></h3>
+      <p class="site__addr"><?= htmlspecialchars($loc['address']) ?></p>
+      <p class="site__addr"><?= htmlspecialchars($loc['city']) ?>, <?= htmlspecialchars($loc['country']) ?></p>
+      <p class="site__open"><?= htmlspecialchars($loc['hours_short']) ?></p>
+      <p class="site__blurb"><?= htmlspecialchars($loc['blurb']) ?></p>
+      <a class="btn btn--ghost btn--sm" href="/location.php?id=<?= urlencode($loc['id']) ?>">Details</a>
     </article>
   <?php endforeach; ?>
 </div>

@@ -1,32 +1,48 @@
 /* ==========================================================================
- * Volt & Vector — client-side cart, wishlist and GA4 dataLayer plumbing.
+ * Switchback Supply — cart, wishlist and GA4 dataLayer plumbing.
  *
- * There is NO backend and NO database. Cart + wishlist live in localStorage
- * so they survive the full-page navigations of this (deliberately non-SPA)
- * site. Every meaningful interaction pushes a standard GA4 ecommerce event
- * to window.dataLayer for GTM to pick up.
- * ======================================================================== */
+ * There is NO backend and NO database. Cart, wishlist and the applied coupon
+ * live in localStorage so they survive the full-page navigations of this
+ * (deliberately traditional, non-SPA) site.
+ *
+ * ---------------------------------------------------------------------------
+ * EVENTS THIS FILE IS ALLOWED TO PUSH
+ *
+ *   view_item_list      select_item         view_item
+ *   add_to_cart         remove_from_cart    view_cart
+ *   begin_checkout      add_shipping_info   add_payment_info
+ *   purchase            refund              add_to_wishlist
+ *   view_promotion      select_promotion    view_search_results
+ *
+ * login / logout / sign_up live in auth.js. Nothing else is pushed anywhere
+ * on this site — page_view comes from the GA4 configuration tag on each real
+ * page load, and consent changes go through gtag('consent','update').
+ * ========================================================================== */
 
 (function () {
   'use strict';
 
   window.dataLayer = window.dataLayer || [];
-  var CURRENCY = window.STORE_CURRENCY || 'USD';
-  var GTM_ID  = window.GTM_CONTAINER_ID;
 
-  var CART_KEY = 'sns_cart';
-  var WISH_KEY = 'sns_wishlist';
+  var CURRENCY = window.SW_CURRENCY || 'EUR';
+  var SYMBOL   = window.SW_SYMBOL   || '\u20AC';
+  var GTM_ID   = window.GTM_ID;
+
+  var CART_KEY   = 'sw_cart';
+  var WISH_KEY   = 'sw_wishlist';
+  var COUPON_KEY = 'sw_coupon';
+  var RECENT_KEY = 'sw_recent';
 
   /* ----------------------------------------------------------------------
    * GTM readiness gate
    *
-   * Every ecommerce event is held until the GTM container has actually
-   * loaded (i.e. window.google_tag_manager[GTM_ID] exists). Interaction
-   * events fire immediately once GTM is up; the page-load view_* events
-   * queued in the <head> are flushed the moment it becomes ready.
+   * Every event is held until the GTM container has actually loaded (i.e.
+   * window.google_tag_manager[GTM_ID] exists). Interaction events fire
+   * immediately once GTM is up; the page-load view_* events queued in the
+   * markup are flushed the moment it becomes ready.
    *
-   * A ~10s fallback fires anything still queued even if GTM never loads
-   * (e.g. blocked by an ad blocker) so the training site keeps working.
+   * A ~10s fallback releases anything still queued even if GTM never loads
+   * (blocked by an extension, offline) so the site keeps working.
    * -------------------------------------------------------------------- */
   var _gtmReady   = false;
   var _readyQueue = [];
@@ -35,7 +51,7 @@
     return !!(window.google_tag_manager && GTM_ID && window.google_tag_manager[GTM_ID]);
   }
   function markGtmReady() {
-    if (_gtmReady) return;
+    if (_gtmReady) { return; }
     _gtmReady = true;
     _readyQueue.splice(0).forEach(function (fn) { try { fn(); } catch (e) {} });
   }
@@ -43,10 +59,9 @@
     if (_gtmReady) { fn(); return; }
     _readyQueue.push(fn);
   }
-  // Poll for the container. Starts as soon as main.js executes.
   (function pollGtm(attempt) {
-    if (gtmIsLoaded()) { markGtmReady(); return; }
-    if (attempt >= 100) { markGtmReady(); return; } // ~10s safety fallback
+    if (gtmIsLoaded())  { markGtmReady(); return; }
+    if (attempt >= 100) { markGtmReady(); return; }   // ~10s safety fallback
     setTimeout(function () { pollGtm(attempt + 1); }, 100);
   })(0);
 
@@ -58,24 +73,28 @@
     catch (e) { return []; }
   }
   function write(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
   }
 
-  function getCart()      { return read(CART_KEY); }
-  function saveCart(c)    { write(CART_KEY, c); refreshBadges(); }
-  function getWishlist()  { return read(WISH_KEY); }
-  function saveWishlist(w){ write(WISH_KEY, w); refreshBadges(); }
+  function getCart()       { return read(CART_KEY); }
+  function saveCart(c)     { write(CART_KEY, c); refreshCounts(); }
+  function getWishlist()   { return read(WISH_KEY); }
+  function saveWishlist(w) { write(WISH_KEY, w); refreshCounts(); }
 
   /* A stable line key: same product + same variant collapse into one line. */
   function lineKey(item) {
     return item.item_id + '::' + (item.item_variant || '');
   }
 
+  function round2(n) { return Math.round((+n || 0) * 100) / 100; }
+  function money(n)  { return SYMBOL + round2(n).toFixed(2); }
+
   /* ----------------------------------------------------------------------
-   * GA4 dataLayer helper
+   * GA4 ecommerce push
    *
    * Always clears the previous ecommerce object before pushing a new one,
-   * which is the documented GA4 best practice to avoid stale merged data.
+   * which is the documented GA4 practice — without it, parameters from the
+   * last event survive into this one and GTM reads stale item data.
    * -------------------------------------------------------------------- */
   function pushEcommerce(eventName, ecommerce) {
     runWhenGtmReady(function () {
@@ -87,37 +106,11 @@
     });
   }
 
-  /* ----------------------------------------------------------------------
-   * Generic (non-ecommerce) event helper.
-   *
-   * Content events — contact form, newsletter, blog, locations — are flat
-   * events with no `ecommerce` object, so they must NOT go through
-   * pushEcommerce (which would nest them and null the ecommerce key).
-   * They still wait for the GTM readiness gate like everything else.
-   * -------------------------------------------------------------------- */
-  function pushEvent(eventName, params) {
+  /* Account events (login / logout / sign_up) carry no ecommerce object, so
+   * they get a flat push. Exposed for auth.js — nothing else may use it. */
+  function pushAccountEvent(eventName, params) {
     runWhenGtmReady(function () {
       window.dataLayer.push(Object.assign({ event: eventName }, params || {}));
-    });
-  }
-
-  /* ----------------------------------------------------------------------
-   * SPA page_view
-   *
-   * The GTM container + GA4 config tag load exactly once, on the first page.
-   * On every client-side route change nothing re-fires a page_view, so the
-   * router calls this after each swap to emit one with the *new* URL/title.
-   * (On the very first load the GA4 config tag already sends page_view, so
-   * this is only ever called by router.js — never on the landing page.)
-   * -------------------------------------------------------------------- */
-  function pushPageView() {
-    runWhenGtmReady(function () {
-      window.dataLayer.push({
-        event: 'page_view',
-        page_location: location.href,
-        page_path: location.pathname + location.search,
-        page_title: document.title
-      });
     });
   }
 
@@ -126,35 +119,35 @@
       return sum + (i.price * i.quantity);
     }, 0));
   }
-  function round2(n) { return Math.round(n * 100) / 100; }
 
   /* ----------------------------------------------------------------------
-   * Coupons (advanced ecommerce)
+   * Coupons
    *
    * A single applied coupon lives in localStorage. It reduces the order value
-   * and rides through the whole funnel as the GA4 `coupon` param. The coupon
-   * table is injected by the server (window.SNS_COUPONS).
+   * and rides through the funnel as the GA4 `coupon` param. The coupon table
+   * is injected by the server (window.SW_COUPONS).
    * -------------------------------------------------------------------- */
-  var COUPON_KEY = 'sns_coupon';
   function getCoupon() {
     try { return JSON.parse(localStorage.getItem(COUPON_KEY)) || null; }
     catch (e) { return null; }
   }
   function setCoupon(c) {
-    if (c) localStorage.setItem(COUPON_KEY, JSON.stringify(c));
-    else localStorage.removeItem(COUPON_KEY);
+    try {
+      if (c) { localStorage.setItem(COUPON_KEY, JSON.stringify(c)); }
+      else   { localStorage.removeItem(COUPON_KEY); }
+    } catch (e) {}
   }
   function findCoupon(code) {
-    var all = window.SNS_COUPONS || {};
+    var all = window.SW_COUPONS || {};
     return all[(code || '').trim().toUpperCase()] || null;
   }
   function couponDiscount(subtotal, coupon) {
     coupon = coupon || getCoupon();
-    if (!coupon) return 0;
+    if (!coupon) { return 0; }
     var d = coupon.type === 'percent' ? subtotal * (coupon.amount / 100) : coupon.amount;
     return round2(Math.min(d, subtotal));
   }
-  /* One source of truth for order money used across the funnel pages. */
+  /* One source of truth for order money across the funnel pages. */
   function orderTotals(cart) {
     cart = cart || getCart();
     var subtotal = cartValue(cart);
@@ -170,9 +163,9 @@
   }
 
   /* ----------------------------------------------------------------------
-   * Badge counts in the header
+   * Header counts
    * -------------------------------------------------------------------- */
-  function refreshBadges() {
+  function refreshCounts() {
     var cartQty = getCart().reduce(function (n, i) { return n + i.quantity; }, 0);
     var wishQty = getWishlist().length;
     document.querySelectorAll('[data-cart-count]').forEach(function (el) {
@@ -183,9 +176,6 @@
     });
   }
 
-  /* ----------------------------------------------------------------------
-   * Reading item data off a button's data-item attribute
-   * -------------------------------------------------------------------- */
   function itemFromEl(el) {
     try { return JSON.parse(el.getAttribute('data-item')); }
     catch (e) { return null; }
@@ -197,12 +187,12 @@
    * A product scope ([data-product-scope]) may carry a primary variant
    * ([data-variant-select]) plus any number of configurator option groups
    * ([data-config-option]). Each <option> can declare a data-price delta.
-   * We fold every chosen option into a single human-readable item_variant
-   * and adjust the item price by the sum of the deltas, so the configured
-   * price + variant ride through the whole funnel via the dataLayer.
+   * Every chosen option folds into a single readable item_variant and the
+   * price moves by the sum of the deltas, so the configured price + variant
+   * ride through the whole funnel.
    * -------------------------------------------------------------------- */
   function applyConfiguration(item, scope) {
-    if (!item || !scope || !scope.querySelector) return item;
+    if (!item || !scope || !scope.querySelector) { return item; }
     var parts = [];
     var delta = 0;
 
@@ -212,23 +202,22 @@
     }
     scope.querySelectorAll('[data-config-option]').forEach(function (sel) {
       var opt = sel.options[sel.selectedIndex];
-      if (!opt) return;
+      if (!opt) { return; }
       parts.push(opt.getAttribute('data-name') || opt.text);
       delta += parseFloat(opt.getAttribute('data-price')) || 0;
     });
 
-    if (parts.length) item.item_variant = parts.join(' / ');
-    if (delta) item.price = round2(item.price + delta);
+    if (parts.length) { item.item_variant = parts.join(' / '); }
+    if (delta)        { item.price = round2(item.price + delta); }
     return item;
   }
 
-  /* Live-update the configured unit price shown on the product page, and
-   * keep the wishlist heart in sync as options change. Wired once per scope. */
+  /* Live-update the configured unit price shown on the product page. */
   function wireConfigurators() {
     document.querySelectorAll('[data-product-scope]').forEach(function (scope) {
       var priceEl = scope.querySelector('[data-live-price]');
       var addBtn  = scope.querySelector('[data-add-to-cart]');
-      if (!priceEl || !addBtn || !bindOnce(scope)) return;
+      if (!priceEl || !addBtn) { return; }
 
       var base    = (itemFromEl(addBtn) || {}).price || 0;
       var selects = scope.querySelectorAll('[data-variant-select],[data-config-option]');
@@ -237,9 +226,9 @@
         var delta = 0;
         scope.querySelectorAll('[data-config-option]').forEach(function (sel) {
           var opt = sel.options[sel.selectedIndex];
-          if (opt) delta += parseFloat(opt.getAttribute('data-price')) || 0;
+          if (opt) { delta += parseFloat(opt.getAttribute('data-price')) || 0; }
         });
-        priceEl.textContent = '$' + round2(base + delta).toFixed(2);
+        priceEl.textContent = money(base + delta);
       }
       selects.forEach(function (sel) { sel.addEventListener('change', update); });
       update();
@@ -247,146 +236,72 @@
   }
 
   /* ----------------------------------------------------------------------
-   * Recently viewed (advanced ecommerce)
+   * Recently viewed
    *
    * Product pages record themselves; any [data-recently-viewed] container is
-   * then filled with cards and fires a view_item_list for the "Recently
-   * Viewed" list. Cards reuse the standard data-select-item / data-add-to-cart
-   * markup, so the normal binders below wire them (render runs first).
+   * filled with cards and fires a view_item_list for the "Recently Viewed"
+   * list. Cards reuse the standard markup so the binders below wire them.
    * -------------------------------------------------------------------- */
-  var RECENT_KEY = 'sns_recent';
   function getRecent() { return read(RECENT_KEY); }
   function recordRecent(item) {
-    if (!item || !item.item_id) return;
+    if (!item || !item.item_id) { return; }
     var list = getRecent().filter(function (i) { return i.item_id !== item.item_id; });
     list.unshift(item);
     write(RECENT_KEY, list.slice(0, 8));
   }
   function recordCurrentProduct() {
     var scope = document.querySelector('[data-recent-item]');
-    if (!scope) return;
+    if (!scope) { return; }
     try { recordRecent(JSON.parse(scope.getAttribute('data-recent-item'))); }
     catch (e) {}
   }
   function renderRecentlyViewed() {
     var host = document.querySelector('[data-recently-viewed]');
-    if (!host) return;
+    if (!host) { return; }
     var exclude = host.getAttribute('data-exclude') || '';
-    var items = getRecent().filter(function (i) { return i.item_id !== exclude; }).slice(0, 4);
+    var items   = getRecent().filter(function (i) { return i.item_id !== exclude; }).slice(0, 4);
 
     if (!items.length) { host.style.display = 'none'; return; }
     host.style.display = '';
 
     var listId = 'recently_viewed', listName = 'Recently Viewed';
-    var icon = window.STORE_ICON || '🛍️';
+    var payload = items.map(function (it, i) {
+      return Object.assign({}, it, {
+        index: i + 1, item_list_id: listId, item_list_name: listName
+      });
+    });
+
     host.innerHTML =
-      '<div class="section-head"><h2>Recently viewed</h2></div>' +
-      '<div class="product-grid">' + items.map(function (it, i) {
+      '<div class="bar"><h2>Recently viewed</h2></div>' +
+      '<div class="rack rack--4">' + payload.map(function (it) {
         var url  = '/product.php?id=' + encodeURIComponent(it.item_id);
-        var data = JSON.stringify(Object.assign({}, it, {
-          index: i + 1, item_list_id: listId, item_list_name: listName
-        })).replace(/"/g, '&quot;');
-        return '<article class="product-card">' +
-          '<a class="prod-link" href="' + url + '" data-select-item data-item="' + data +
-            '" data-list-id="' + listId + '" data-list-name="' + listName + '">' +
-            '<div class="product-photo" style="height:180px;background:var(--cream);border-color:var(--line);">' +
-              '<span class="product-photo__icon">' + icon + '</span></div></a>' +
-          '<div class="product-card__body">' +
-            '<span class="product-card__cat">' + (it.item_category || '') + '</span>' +
-            '<h3 class="product-card__name"><a href="' + url + '" data-select-item data-item="' + data +
-              '" data-list-id="' + listId + '" data-list-name="' + listName + '">' + it.item_name + '</a></h3>' +
-            '<div class="product-card__meta"><span class="price">$' + round2(it.price).toFixed(2) + '</span></div>' +
+        var data = JSON.stringify(it).replace(/"/g, '&quot;');
+        return '<article class="tile" data-product-scope>' +
+          '<a class="tile__media" href="' + url + '" data-select-item data-item="' + data + '">' +
+            '<div class="plate plate--sm" style="--plate-key:#C8FF3D;">' +
+              '<span class="plate__grid"></span>' +
+              '<span class="plate__icon">\u26F0</span>' +
+              '<span class="plate__sku">' + it.item_id + '</span>' +
+            '</div></a>' +
+          '<div class="tile__body">' +
+            '<div class="tile__tags"><span class="chip chip--dept">' + (it.item_category || '') + '</span></div>' +
+            '<h3 class="tile__name"><a href="' + url + '" data-select-item data-item="' + data + '">' +
+              it.item_name + '</a></h3>' +
+            '<div class="tile__foot"><span class="price">' + money(it.price) + '</span></div>' +
           '</div>' +
-          '<div class="product-card__actions" data-product-scope>' +
-            '<button class="btn" data-add-to-cart data-item="' + data + '">Add to cart</button>' +
-            '<button class="wishlist-btn" data-toggle-wishlist data-item="' + data + '" aria-label="Add to wishlist">♥</button>' +
+          '<div class="tile__actions">' +
+            '<button class="btn btn--key btn--sm" data-add-to-cart data-item="' + data + '">Add to cart</button>' +
+            '<button class="save" data-toggle-wishlist data-item="' + data + '" aria-label="Save">\u2606</button>' +
           '</div></article>';
       }).join('') + '</div>';
 
     pushEcommerce('view_item_list', {
-      item_list_id: listId,
+      item_list_id:   listId,
       item_list_name: listName,
-      items: items.map(function (it, i) {
-        return Object.assign({}, it, { index: i + 1, item_list_id: listId, item_list_name: listName });
-      })
+      items:          payload
     });
-  }
 
-  /* ----------------------------------------------------------------------
-   * Programmatic navigation.
-   *
-   * Anywhere the site moves the visitor itself — a form submit, the checkout
-   * steps — it goes through here rather than assigning location.href, so the
-   * whole app stays a SPA. The router handles pushState, the <main> swap and
-   * the page_view for the new route; it also falls back to a real navigation
-   * on its own if the fetch fails, so this cannot strand the visitor.
-   *
-   * The fallback below only matters if router.js has not loaded yet.
-   * -------------------------------------------------------------------- */
-  function go(url) {
-    if (window.SNS_ROUTER && typeof window.SNS_ROUTER.navigate === 'function') {
-      window.SNS_ROUTER.navigate(url, true);
-    } else {
-      window.location.href = url;
-    }
-  }
-
-  /* ----------------------------------------------------------------------
-   * Header search — SPA-aware submit to /search.php (view_search_results
-   * fires on the search page itself, from its queued page dataLayer).
-   * -------------------------------------------------------------------- */
-  function wireSearch() {
-    document.querySelectorAll('[data-search-form]').forEach(function (form) {
-      if (!bindOnce(form)) return;
-      form.addEventListener('submit', function (e) {
-        var input = form.querySelector('input[name="q"]');
-        var q = (input && input.value || '').trim();
-        if (!q) { e.preventDefault(); return; }
-        e.preventDefault();
-        go('/search.php?q=' + encodeURIComponent(q));
-      });
-    });
-  }
-
-  /* ----------------------------------------------------------------------
-   * Document downloads — file_download
-   *
-   * GA4's recommended event for a file link. Enhanced Measurement fires this
-   * automatically for common extensions, but only ever with the link params;
-   * pushing it ourselves lets us carry the document type and, on a product
-   * page, which product the document belongs to.
-   *
-   * The link keeps its native `download` behaviour — we do not preventDefault,
-   * so the browser saves the file while the event goes to the dataLayer. The
-   * SPA router ignores [download] links, so no navigation is intercepted.
-   * -------------------------------------------------------------------- */
-  function wireDownloads() {
-    document.querySelectorAll('[data-download]').forEach(function (link) {
-      if (!bindOnce(link)) return;
-      link.addEventListener('click', function () {
-        var file = link.getAttribute('data-file-name') || '';
-        var dot  = file.lastIndexOf('.');
-
-        var payload = {
-          file_name:      file,
-          file_extension: dot > -1 ? file.slice(dot + 1) : '',
-          file_type:      link.getAttribute('data-doc-type') || '',
-          document_id:    link.getAttribute('data-doc-id') || '',
-          link_text:      link.getAttribute('data-doc-label') || link.textContent.trim(),
-          link_url:       link.href,
-          link_domain:    location.hostname
-        };
-
-        // Present only when the document hangs off a product page.
-        var itemId = link.getAttribute('data-item-id');
-        if (itemId) {
-          payload.item_id   = itemId;
-          payload.item_name = link.getAttribute('data-item-name') || '';
-        }
-
-        pushEvent('file_download', payload);
-      });
-    });
+    bindProductControls(host);
   }
 
   /* ======================================================================
@@ -397,17 +312,14 @@
     var key  = lineKey(item);
     var existing = cart.find(function (i) { return lineKey(i) === key; });
 
-    if (existing) {
-      existing.quantity += item.quantity;
-    } else {
-      cart.push(item);
-    }
+    if (existing) { existing.quantity += item.quantity; }
+    else          { cart.push(item); }
     saveCart(cart);
 
     pushEcommerce('add_to_cart', {
       currency: CURRENCY,
-      value: round2(item.price * item.quantity),
-      items: [item]
+      value:    round2(item.price * item.quantity).toFixed(2),
+      items:    [item]
     });
   }
 
@@ -417,143 +329,107 @@
   function removeFromCart(key) {
     var cart = getCart();
     var item = cart.find(function (i) { return lineKey(i) === key; });
-    if (!item) return;
+    if (!item) { return; }
 
     cart = cart.filter(function (i) { return lineKey(i) !== key; });
     saveCart(cart);
 
     pushEcommerce('remove_from_cart', {
       currency: CURRENCY,
-      value: round2(item.price * item.quantity),
-      items: [item]
+      value:    round2(item.price * item.quantity),
+      items:    [item]
     });
-    // Re-render the cart page if we're on it.
-    if (typeof window.renderCart === 'function') window.renderCart();
+    if (typeof window.renderCart === 'function') { window.renderCart(); }
   }
 
   /* ======================================================================
-   * CHANGE QUANTITY (fires add_to_cart or remove_from_cart on the delta)
+   * CHANGE QUANTITY — fires add_to_cart or remove_from_cart on the DELTA,
+   * never on the new total. A 2 → 5 change is an add_to_cart of 3.
    * ==================================================================== */
   function changeQty(key, newQty) {
     var cart = getCart();
     var item = cart.find(function (i) { return lineKey(i) === key; });
-    if (!item) return;
+    if (!item) { return; }
     newQty = Math.max(1, parseInt(newQty, 10) || 1);
 
     var delta = newQty - item.quantity;
-    if (delta === 0) return;
+    if (delta === 0) { return; }
 
-    var deltaItem = Object.assign({}, item, { quantity: Math.abs(delta) });
+    var deltaItem = Object.assign({}, item, { quantity: newQty });
     item.quantity = newQty;
     saveCart(cart);
 
     pushEcommerce(delta > 0 ? 'add_to_cart' : 'remove_from_cart', {
       currency: CURRENCY,
-      value: round2(deltaItem.price * deltaItem.quantity),
-      items: [deltaItem]
+      value:    round2(deltaItem.price * deltaItem.quantity),
+      items:    [deltaItem]
     });
-    if (typeof window.renderCart === 'function') window.renderCart();
+    if (typeof window.renderCart === 'function') { window.renderCart(); }
   }
 
   /* ======================================================================
    * WISHLIST
+   *
+   * GA4 defines add_to_wishlist and nothing for the reverse, so removing an
+   * item updates storage silently.
    * ==================================================================== */
   function toggleWishlist(item) {
-    var wl = getWishlist();
+    var wl  = getWishlist();
     var key = lineKey(item);
     var stored = wl.find(function (i) { return lineKey(i) === key; });
 
     if (stored) {
-      wl = wl.filter(function (i) { return lineKey(i) !== key; });
-      saveWishlist(wl);
-      pushEcommerce('remove_from_wishlist', {
-        currency: CURRENCY,
-        value: round2(stored.price * stored.quantity),
-        items: [stored]
-      });
-      return false; // removed
+      saveWishlist(wl.filter(function (i) { return lineKey(i) !== key; }));
+      return false;   // removed — no event
     }
     wl.push(item);
     saveWishlist(wl);
 
     pushEcommerce('add_to_wishlist', {
       currency: CURRENCY,
-      value: round2(item.price * item.quantity),
-      items: [item]
+      value:    round2(item.price * item.quantity),
+      items:    [item]
     });
-    // Feed the user's "last category wishlisted" stat (user_data).
-    if (window.SNS_USER && typeof window.SNS_USER.recordWishlist === 'function') {
-      window.SNS_USER.recordWishlist(item);
+
+    // Feeds the signed-in user's "last category wishlisted" stat.
+    if (window.SW_USER && typeof window.SW_USER.recordWishlist === 'function') {
+      window.SW_USER.recordWishlist(item);
     }
-    return true; // added
+    return true;      // added
   }
 
-  /* Remove a specific stored item from the wishlist, firing the event. */
   function removeFromWishlist(item) {
-    var wl = getWishlist();
+    var wl  = getWishlist();
     var key = lineKey(item);
-    var stored = wl.find(function (i) { return lineKey(i) === key; });
-    if (!stored) return;
-
-    wl = wl.filter(function (i) { return lineKey(i) !== key; });
-    saveWishlist(wl);
-    pushEcommerce('remove_from_wishlist', {
-      currency: CURRENCY,
-      value: round2(stored.price * stored.quantity),
-      items: [stored]
-    });
+    saveWishlist(wl.filter(function (i) { return lineKey(i) !== key; }));
   }
 
   /* ======================================================================
-   * SELECT ITEM — fired when a product card is clicked in a list.
-   * We push, then let the navigation proceed.
+   * SELECT ITEM — a product card clicked inside a list. The list identity
+   * travels on the item itself, which is what lets GA4 attribute the click
+   * back to the impression.
    * ==================================================================== */
-  function selectItem(item, listId, listName) {
-    var payload = Object.assign({}, item);
-    if (listId)   payload.item_list_id   = listId;
-    if (listName) payload.item_list_name = listName;
+  function selectItem(item) {
     pushEcommerce('select_item', {
-      item_list_id: listId,
-      item_list_name: listName,
-      items: [payload]
+      item_list_id:   item.item_list_id,
+      item_list_name: item.item_list_name,
+      items:          [item]
     });
   }
 
   /* ======================================================================
-   * Wire up the DOM once loaded
+   * Binders
    * ==================================================================== */
-  /* ----------------------------------------------------------------------
-   * Bind-once guard.
-   *
-   * initPage() now runs on EVERY client-side route change, not just once.
-   * Elements inside <main> are rebuilt on each navigation so they are always
-   * fresh, but persistent chrome (the footer newsletter form) would collect a
-   * new listener every time without this.
-   * -------------------------------------------------------------------- */
-  function bindOnce(el) {
-    if (el.__snsBound) return false;
-    el.__snsBound = true;
-    return true;
-  }
-
-  /* ----------------------------------------------------------------------
-   * Bind the standard product-card controls within a root element. Used by
-   * initPage(document) and exposed as SNS.bindCards so dynamically-injected
-   * card grids (quiz results, etc.) can be wired after the initial page init.
-   * -------------------------------------------------------------------- */
   function bindProductControls(root) {
     root = root || document;
 
     /* Add to cart */
     root.querySelectorAll('[data-add-to-cart]').forEach(function (btn) {
-      if (!bindOnce(btn)) return;
       btn.addEventListener('click', function () {
         var item = itemFromEl(btn);
-        if (!item) return;
+        if (!item) { return; }
 
-        // Product page may carry a variant selector, configurator options
-        // and a quantity input — fold them all into the item.
-        var scope = btn.closest('[data-product-scope]') || document;
+        var scope    = btn.closest('[data-product-scope]') || document;
         var qtyInput = scope.querySelector('[data-qty-input]');
 
         applyConfiguration(item, scope);
@@ -561,148 +437,137 @@
           item.quantity = Math.max(1, parseInt(qtyInput.value, 10) || 1);
         }
         addToCart(item);
-        flash(btn, 'Added ✓');
+        flash(btn, 'Added');
       });
     });
 
-    /* Add / remove wishlist */
+    /* Wishlist toggle */
     root.querySelectorAll('[data-toggle-wishlist]').forEach(function (btn) {
       var scope = btn.closest('[data-product-scope]');
 
-      // Build the item for the *currently selected* variant + configuration.
       function currentItem() {
         var it = itemFromEl(btn);
         return it ? applyConfiguration(it, scope) : it;
       }
-      // Reflect saved state for this exact variant.
       function reflect() {
         var it = currentItem();
         var active = it && getWishlist().some(function (i) { return lineKey(i) === lineKey(it); });
-        btn.classList.toggle('is-active', !!active);
+        btn.classList.toggle('is-on', !!active);
+        btn.textContent = active ? '\u2605' : '\u2606';
       }
 
       reflect();
-      if (!bindOnce(btn)) return;
       if (scope) {
         scope.querySelectorAll('[data-variant-select],[data-config-option]').forEach(function (sel) {
           sel.addEventListener('change', reflect);
         });
       }
-
       btn.addEventListener('click', function () {
         var it = currentItem();
-        if (!it) return;
-        var added = toggleWishlist(it);
-        btn.classList.toggle('is-active', added);
-        flash(btn, added ? 'Saved ♥' : 'Removed');
+        if (!it) { return; }
+        var on = toggleWishlist(it);
+        btn.classList.toggle('is-on', on);
+        btn.textContent = on ? '\u2605' : '\u2606';
       });
     });
 
-    /* Product card clicks (select_item) */
+    /* Card clicks — select_item, then the navigation proceeds normally. */
     root.querySelectorAll('[data-select-item]').forEach(function (link) {
-      if (!bindOnce(link)) return;
       link.addEventListener('click', function () {
         var item = itemFromEl(link);
-        if (!item) return;
-        selectItem(item, link.getAttribute('data-list-id'), link.getAttribute('data-list-name'));
+        if (item) { selectItem(item); }
+      });
+    });
+
+    /* Promotion clicks — select_promotion */
+    root.querySelectorAll('[data-select-promotion]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        var promo;
+        try { promo = JSON.parse(link.getAttribute('data-promotion')); }
+        catch (e) { return; }
+        pushEcommerce('select_promotion', promo);
       });
     });
   }
 
   /* ======================================================================
-   * PAGE INIT — runs on first load and again after every SPA navigation.
+   * PAGE INIT
    * ==================================================================== */
   function initPage() {
-    refreshBadges();
+    refreshCounts();
 
-    /* --- Record the current product + paint "Recently viewed" ------- *
-     * Done before the binders so injected cards get wired below.       */
+    /* Record the current product and paint "Recently viewed" before the
+       binders run, so injected cards get wired by the same pass. */
     recordCurrentProduct();
-    renderRecentlyViewed();
 
-    /* --- Flush page-load view_* events queued in <main> ------------- */
-    // These wait for GTM exactly like interaction events. Order preserved.
-    var pending = window.SNS_PENDING_EVENTS || [];
+    /* Flush the page-load view_* queue. These wait for GTM exactly like
+       interaction events, and order is preserved. */
+    var pending = window.SW_PENDING_EVENTS || [];
     pending.forEach(function (evt) {
       runWhenGtmReady(function () {
         window.dataLayer.push({ ecommerce: null });
         window.dataLayer.push(evt);
       });
     });
-    window.SNS_PENDING_EVENTS = [];
+    window.SW_PENDING_EVENTS = [];
 
-    /* --- Product card controls (add_to_cart / wishlist / select_item) */
     bindProductControls(document);
-
-    /* --- Promotion clicks (select_promotion) ------------------------ */
-    document.querySelectorAll('[data-select-promotion]').forEach(function (link) {
-      if (!bindOnce(link)) return;
-      link.addEventListener('click', function () {
-        var promo;
-        try { promo = JSON.parse(link.getAttribute('data-promotion')); }
-        catch (e) { return; }
-        pushEcommerce('select_promotion', { items: [promo] });
-      });
-    });
-
-    /* --- begin_checkout is owned by cart.php's renderCart() ----------
-     * cart.php re-binds the checkout button on every re-render, so binding
-     * it here as well would double-fire begin_checkout on the first render
-     * (the long-standing bug). Leave it to the cart page. */
-
-    /* --- Configurators, search + recently-viewed -------------------- */
+    renderRecentlyViewed();
     wireConfigurators();
-    wireSearch();
-    wireDownloads();
 
-    /* --- Account chrome + user_data (auth.js) ----------------------- */
-    if (window.SNS_USER && typeof window.SNS_USER.onPage === 'function') {
-      window.SNS_USER.onPage();
+    if (window.SW_USER && typeof window.SW_USER.onPage === 'function') {
+      window.SW_USER.onPage();
     }
   }
 
-  SNS_READY(initPage);
+  function ready(fn) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn);
+    } else {
+      fn();
+    }
+  }
+  ready(initPage);
 
   /* Small visual confirmation on a button press. */
   function flash(btn, text) {
     var original = btn.getAttribute('data-label') || btn.textContent;
-    if (!btn.getAttribute('data-label')) btn.setAttribute('data-label', original.trim());
+    if (!btn.getAttribute('data-label')) { btn.setAttribute('data-label', original.trim()); }
     btn.textContent = text;
     setTimeout(function () { btn.textContent = btn.getAttribute('data-label'); }, 1200);
   }
 
   /* ----------------------------------------------------------------------
-   * Public API used by individual page scripts (cart / checkout / thank-you)
+   * Public API used by individual page scripts.
    * -------------------------------------------------------------------- */
-  window.SNS = {
+  window.SW = {
     getCart: getCart,
     saveCart: saveCart,
-    clearCart: function () { write(CART_KEY, []); refreshBadges(); },
+    clearCart: function () { write(CART_KEY, []); refreshCounts(); },
     getWishlist: getWishlist,
     saveWishlist: saveWishlist,
     removeFromCart: removeFromCart,
+    removeFromWishlist: removeFromWishlist,
     changeQty: changeQty,
     toggleWishlist: toggleWishlist,
-    removeFromWishlist: removeFromWishlist,
+    addToCart: addToCart,
     lineKey: lineKey,
     cartValue: cartValue,
-    round2: round2,
-    pushEcommerce: pushEcommerce,
-    pushEvent: pushEvent,
-    pushPageView: pushPageView,
-    go: go,
-    initPage: initPage,
-    currency: CURRENCY,
-    refreshBadges: refreshBadges,
-    getRecent: getRecent,
-    recordRecent: recordRecent,
-    applyConfiguration: applyConfiguration,
-    addToCart: addToCart,
-    bindCards: bindProductControls,
+    orderTotals: orderTotals,
     getCoupon: getCoupon,
     setCoupon: setCoupon,
     findCoupon: findCoupon,
     couponDiscount: couponDiscount,
-    orderTotals: orderTotals
+    getRecent: getRecent,
+    applyConfiguration: applyConfiguration,
+    bindCards: bindProductControls,
+    pushEcommerce: pushEcommerce,
+    pushAccountEvent: pushAccountEvent,
+    refreshCounts: refreshCounts,
+    round2: round2,
+    money: money,
+    currency: CURRENCY,
+    symbol: SYMBOL,
+    ready: ready
   };
 })();

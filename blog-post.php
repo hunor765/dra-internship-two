@@ -1,12 +1,6 @@
 <?php
 /**
- * Single blog article.
- *
- * dataLayer events:
- *   - view_article     (on load, queued in the <head> via $PAGE_DATALAYER)
- *   - article_scroll   (25 / 50 / 75 / 100% read depth, from content.js)
- *   - newsletter_signup(inline signup, from content.js)
- *   - select_article   (on the "read next" cards)
+ * A single Workshop Log entry. No dataLayer events.
  */
 require_once __DIR__ . '/includes/functions.php';
 
@@ -19,52 +13,32 @@ if (!$post) {
 }
 
 $PAGE_TITLE = $post['title'];
-
-$PAGE_DATALAYER = [[
-    'event'            => 'view_article',
-    'article_slug'     => $post['slug'],
-    'article_title'    => $post['title'],
-    'article_category' => $post['category'],
-    'article_author'   => $post['author'],
-    'article_date'     => $post['date'],
-    'read_time'        => (int) $post['read_time'],
-]];
-
 require __DIR__ . '/includes/header.php';
 
-// "Read next" — the other articles.
 $others = array_values(array_filter($BLOG_POSTS, fn($p) => $p['slug'] !== $post['slug']));
 $others = array_slice($others, 0, 2);
 ?>
 
-<nav class="breadcrumb">
+<nav class="trail">
   <a href="/index.php">Home</a> /
-  <a href="/blog.php">Blog</a> /
-  <?= htmlspecialchars($post['title']) ?>
+  <a href="/blog.php">Workshop Log</a> /
+  <?= htmlspecialchars($post['category']) ?>
 </nav>
 
-<article class="article"
-         data-article-body
-         data-article-slug="<?= htmlspecialchars($post['slug']) ?>"
-         data-article-title="<?= htmlspecialchars($post['title']) ?>">
-
-  <div class="article__hero" style="background:linear-gradient(135deg,<?= $post['color'] ?>22,<?= $post['color'] ?>55);">
-    <span class="article__hero-icon"><?= $post['icon'] ?></span>
-  </div>
-
-  <span class="blog-card__tag"><?= htmlspecialchars($post['category']) ?></span>
+<article class="read">
+  <p class="read__cat"><?= htmlspecialchars($post['category']) ?></p>
   <h1><?= htmlspecialchars($post['title']) ?></h1>
+  <p class="read__lede"><?= htmlspecialchars($post['excerpt']) ?></p>
 
-  <div class="article__meta">
-    <span>By <strong><?= htmlspecialchars($post['author']) ?></strong></span>
+  <div class="read__meta">
+    <span><?= htmlspecialchars($post['author']) ?></span>
     <span>·</span>
     <span><?= htmlspecialchars($post['date']) ?></span>
     <span>·</span>
     <span><?= (int) $post['read_time'] ?> min read</span>
   </div>
 
-  <div class="article__body">
-    <p class="article__lede"><?= htmlspecialchars($post['excerpt']) ?></p>
+  <div class="read__body">
     <?php foreach ($post['body'] as $block): ?>
       <?php if ($block['type'] === 'h2'): ?>
         <h2><?= htmlspecialchars($block['text']) ?></h2>
@@ -77,33 +51,19 @@ $others = array_slice($others, 0, 2);
   </div>
 </article>
 
-<?php render_newsletter('article_footer'); ?>
-
 <?php if ($others): ?>
-<section style="margin-top:52px;">
-  <div class="section-head"><h2>Read next</h2></div>
-  <div class="blog-grid">
+<section style="margin-top:60px;">
+  <div class="bar"><h2>More from the log</h2></div>
+  <div class="logs">
     <?php foreach ($others as $o): ?>
-      <article class="blog-card">
-        <a class="blog-card__media" href="/blog-post.php?slug=<?= urlencode($o['slug']) ?>"
-           data-select-article
-           data-article-slug="<?= htmlspecialchars($o['slug']) ?>"
-           data-article-title="<?= htmlspecialchars($o['title']) ?>"
-           data-article-category="<?= htmlspecialchars($o['category']) ?>"
-           style="background:linear-gradient(135deg,<?= $o['color'] ?>22,<?= $o['color'] ?>55);">
-          <span class="blog-card__icon"><?= $o['icon'] ?></span>
-        </a>
-        <div class="blog-card__body">
-          <span class="blog-card__tag"><?= htmlspecialchars($o['category']) ?></span>
-          <h3>
-            <a href="/blog-post.php?slug=<?= urlencode($o['slug']) ?>"
-               data-select-article
-               data-article-slug="<?= htmlspecialchars($o['slug']) ?>"
-               data-article-title="<?= htmlspecialchars($o['title']) ?>"
-               data-article-category="<?= htmlspecialchars($o['category']) ?>"><?= htmlspecialchars($o['title']) ?></a>
-          </h3>
-          <p class="muted"><?= htmlspecialchars($o['excerpt']) ?></p>
+      <article class="log">
+        <div class="log__top">
+          <span class="log__cat"><?= htmlspecialchars($o['category']) ?></span>
+          <span class="log__icon"><?= $o['icon'] ?></span>
         </div>
+        <h3><a href="/blog-post.php?slug=<?= urlencode($o['slug']) ?>"><?= htmlspecialchars($o['title']) ?></a></h3>
+        <p><?= htmlspecialchars($o['excerpt']) ?></p>
+        <p class="log__meta"><?= htmlspecialchars($o['author']) ?> · <?= htmlspecialchars($o['date']) ?></p>
       </article>
     <?php endforeach; ?>
   </div>

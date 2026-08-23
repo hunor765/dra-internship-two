@@ -1,216 +1,207 @@
-# ⚡ Volt & Vector — GA4 / GTM Training Store
+# Switchback Supply — Cycling & trail gear
 
-A deliberately simple **single-page app (SPA)** ecommerce website in the
-**IT & consumer-electronics niche**, built with **HTML, CSS, vanilla JS and PHP**. Everything
-is **fictional dummy data** — there is **no database**. It exists so interns can
-learn **GA4 ecommerce tracking** and **GTM** by watching a real `dataLayer`.
+A fictional cycling and trail gear outfitter based in Amsterdam, with workshops in Utrecht and Ghent. Bikes, wheels, apparel, luggage and tools.
+
+**This is a training environment.** Nothing is for sale, there is no backend and
+no database, and no data leaves your browser. It exists so you can practise
+Google Analytics 4 and Google Tag Manager against a realistic shop.
+
+| | |
+|---|---|
+| **GTM container** | `GTM-5GH7K454` |
+| **Currency** | EUR (€) |
+| **Collections** | Bikes & Frames · Wheels & Drivetrain · Apparel · Packs & Luggage · Tools & Spares |
+| **Architecture** | Traditional multi-page. Every navigation is a real browser load. |
 
 ---
 
-## Ecommerce events
+## Running it locally
 
-| Event | Where it fires |
-|-------|----------------|
-| `view_promotion`   | Homepage hero banner (on load) |
-| `select_promotion` | Clicking the hero CTA |
-| `view_item_list`   | Homepage, category pages, wishlist, search, quiz results, recently viewed |
-| `select_item`      | Clicking any product card |
-| `view_item`        | Product detail page (on load) |
-| `view_search_results` | Search results (carries `search_term`, `results_count`) |
-| `add_to_cart`      | "Add to cart" buttons / qty increase / wishlist → cart |
-| `remove_from_cart` | Removing a line / reducing qty |
-| `view_cart`        | Cart page (on load) |
-| `add_to_wishlist` / `remove_from_wishlist` | Wishlist buttons and the heart toggle |
-| `apply_coupon`     | Redeeming a promo code on the cart |
-| `begin_checkout`   | "Checkout" button on the cart |
-| `add_shipping_info`| "Continue to payment" (carries `shipping_tier`) |
-| `add_payment_info` | "Place order" (carries `payment_type`) |
-| `purchase`         | Thank-you page (fired once, with `transaction_id`) |
-| `refund`           | "Request a refund" on the account page |
-
-Each push follows GA4 best practice: it clears the previous ecommerce object with
-`dataLayer.push({ ecommerce: null })`, then pushes a properly-shaped `items`
-array (`item_id`, `item_name`, `item_brand`, `item_category`, `price`,
-`quantity`, `item_variant`, `index`, list info…).
-
-**Ecommerce events wait for GTM.** Nothing fires until the container has loaded.
-Page-load `view_*` events are queued in `SNS_PENDING_EVENTS` and interaction
-events go through a readiness gate in `main.js`; everything flushes, in order,
-once `window.google_tag_manager['GTM-5GH7K454']` exists. A ~10s fallback fires
-queued events even if GTM is blocked.
-
-## Content & engagement events
-
-Flat, non-ecommerce events — no `ecommerce` object — pushed through
-`SNS.pushEvent()`.
-
-| Event | Where it fires |
-|-------|----------------|
-| `page_view` | Every SPA route change (see below) |
-| `form_start` / `form_error` | Contact, newsletter and registration forms |
-| `generate_lead` | Contact form submitted successfully |
-| `newsletter_signup` | Newsletter subscribe (carries `form_placement`) |
-| `view_article_list` / `select_article` / `view_article` / `article_scroll` | The Test Bench (blog) |
-| `view_location_list` / `select_location` / `view_location` / `get_directions` / `click_to_call` | Store locator |
-| `quiz_start` / `quiz_complete` | The Tech finder quiz |
-| `view_document_list` | Downloads & resources page |
-| `file_download` | Any document download |
-| `sign_up` / `login` / `logout` | Account creation and sign in |
-| `user_data` | Every page load and route change while signed in |
-| `cookie_consent_update` | Cookie banner choices |
-
-## ⚠️ This is a single-page app — and that is the main lesson
-
-Navigation is handled entirely on the client by `assets/js/router.js`. Clicking
-an internal link does not load a page: the router fetches the target URL, swaps
-the contents of `<main>`, re-executes the scripts that came with it, and updates
-the address bar with `history.pushState()`. **The checkout steps route through
-the same router**, so the entire funnel — landing page to purchase — is *one*
-document load. The server still renders every page in full, so deep links and
-refreshes work exactly as before.
-
-An SPA breaks GA4 tracking in ways that are easy to miss. Here is how this site
-deals with each one — study these, because the failure modes are the point:
-
-- **Page-load `view_*` events are emitted inside `<main>`, not `<head>`.** The
-  router only swaps `<main>`, so a `<head>` script would never run again after
-  the first load and `SNS_PENDING_EVENTS` would be empty on every later route.
-- **`page_view` is pushed manually per route.** The GA4 config tag fires once,
-  on the first load. Without `SNS.pushPageView()` every screen would be
-  attributed to the *landing* page's `page_path`.
-- **`ecommerce` is cleared before each push**, so values cannot leak between
-  routes.
-- **GTM's History Change trigger** fires on `pushState` and is available as a
-  trigger — but it cannot recover an ecommerce payload on its own. The site has
-  to re-push the events; that is the real lesson.
-
-**In GTM Preview you will see one container load for the whole session,** with
-every route's events inside it. That is correct SPA behaviour, but it means the
-Preview group heading keeps the *landing page's* title the whole way through.
-Judge the route from `page_location` / `page_path` inside each event — never
-from the group heading.
-
-Page scripts register through `SNS_READY(fn)` rather than `DOMContentLoaded`,
-which now fires only once in the life of the app. `SNS.initPage()` and
-`SNS_CONTENT.initPage()` re-wire the DOM after each route change.
-
-## `user_data` and consent ordering
-
-The `user_data` payload is pushed from the `<head>` **before** the GTM snippet,
-and the same object is published as the global **`window.SNS_USER_DATA`**. Both
-matter, for different reasons:
-
-- The **event** cannot beat GTM's own bootstrap. GTM runs Consent Initialization
-  → Consent Default → Initialization → Consent Update first, then replays
-  messages queued before `gtm.js`. So `user_data` appears immediately after that
-  sequence and before Container Loaded — the earliest an *event* can be.
-- The **global** has no ordering problem. Create a GTM Variable of type
-  **JavaScript Variable** with Global Variable Name `SNS_USER_DATA.email` (or
-  `.user_id`, `.phone_number`, …) and it resolves for any tag, including one
-  firing on the **Consent Initialization** trigger. A Data Layer Variable will
-  *not* work for that, because GTM's model has no `user_data` yet.
-
-It is `null` when nobody is signed in — register an account before testing.
-
-Fields: `user_id`, `email`, `phone_number`, `days_since_registration`,
-`last_category_ordered`, `last_category_wishlisted`, `total_revenue`,
-`last_purchase_date`.
-
-## Other things worth exploring
-
-- **Coupons** — `VOLT10` (10% off) and `TECH20` ($20 off). The `coupon`
-  param rides from `begin_checkout` all the way to `purchase`.
-- **Product configurator** — option groups fold into `item_variant` and adjust
-  the price, which then travels through the whole funnel.
-- **Recently viewed** — localStorage-backed, fires its own `view_item_list`.
-- **Documents** — technical specifications, quick-start and warranty guides, generated as real
-  PDFs on request. Each download fires `file_download`.
-
-## Pages & flow
-```
-index.php ─► category.php ─► product.php ─► cart.php
-                                              │
-                    wishlist.php ◄────────────┤
-                                              ▼
-             checkout-shipping.php ─► checkout-payment.php ─► thank-you.php
-             (shipping info)          (payment: COD / card)   (purchase)
+```bash
+php -S localhost:8002 app.php
 ```
 
-Cart, wishlist, coupon and account state persist in `localStorage`.
+Then open <http://localhost:8002>.
 
-## Project structure
+`app.php` is a front controller. Vercel's Hobby plan caps a deployment at 12
+serverless functions, so `vercel.json` builds that one file and rewrites every
+request to it. URLs do not change — `/product.php?id=…` is still
+`/product.php?id=…` — and the page files are perfectly readable on their own.
+
+---
+
+## THE TRACKING SPECIFICATION
+
+This is the measurement plan this site is built to. **Your job is to audit the
+implementation against it.**
+
+### Events this site fires
+
+**GA4 ecommerce — all fourteen**
+
+| Event | Fires when |
+|-------|-----------|
+| `view_item_list` | Any product grid loads — home, collection, search results, saved items, recently viewed, and the Kit builder results |
+| `select_item` | A product card is clicked |
+| `view_item` | A product detail page loads |
+| `add_to_cart` | Add to cart, moving a saved item across, or increasing a quantity |
+| `remove_from_cart` | Removing a line, or decreasing a quantity |
+| `view_cart` | The cart page loads with at least one line in it |
+| `begin_checkout` | The checkout button on the cart |
+| `add_shipping_info` | The delivery step is submitted |
+| `add_payment_info` | The payment step is submitted |
+| `purchase` | The confirmation page, **once per `transaction_id`** |
+| `refund` | The refund button on the account page |
+| `add_to_wishlist` | Saving an item |
+| `view_promotion` | A promotional creative renders on the homepage |
+| `select_promotion` | That creative is clicked |
+
+**Site search — one**
+
+| Event | Parameters |
+|-------|-----------|
+| `view_search_results` | `search_term`, `results_count`, plus the matched products as a standard ecommerce item list. Fires on a zero-result search too. |
+
+**Account — three**
+
+| Event | Parameters |
+|-------|-----------|
+| `login` | `method`, `user_id`, `user_data` |
+| `logout` | `method`, `user_id`, `user_data` |
+| `sign_up` | `method`, `user_id`, `user_data` |
+
+### Events this site does NOT fire
+
+**Eighteen events, and nothing else.** In particular there is deliberately no
+`page_view` push, no `generate_lead`, no `file_download`, no
+`newsletter_signup`, no `form_start` / `form_error`, no article or store or
+download events, and no `user_data` event.
+
+### Features that are deliberately untracked
+
+All of these work properly and push **nothing**. That is the specification, not
+an oversight:
+
+- **Clubs, teams & trade accounts** — `/teams.php`
+- The newsletter signup in the footer
+- The contact form
+- The blog — reading an article, clicking through to one, scroll depth
+- Store / gallery pages — directions and phone links
+- PDF downloads
+- The Kit builder questionnaire itself. Only its **results** fire, as a
+  `view_item_list`.
+- Applying a promo code — the code travels through the funnel as the GA4
+  `coupon` parameter instead of firing an event of its own
+
+### Four things worth understanding before you start
+
+**1. `page_view` comes from the GA4 configuration tag.**
+This is a multi-page site. Every link is a real page load, so `gtm.js` runs
+again on every screen and the config tag emits `page_view` by itself. Nothing
+in this codebase pushes one manually, and nothing should.
+
+**2. `user_data` is a global variable, not a dataLayer event.**
+`includes/header.php` publishes `window.SW_USER_DATA` synchronously,
+*before* the GTM container tag:
+
+```js
+window.SW_USER_DATA = {
+  user_id, email, phone_number,
+  days_since_registration,
+  last_category_ordered, last_category_wishlisted,
+  total_revenue, last_purchase_date
+};
+```
+
+Read it in GTM with a **JavaScript Variable**, Global Variable Name
+`SW_USER_DATA.email` (or `.user_id`, `.phone_number`, …). It is `null`
+when nobody is signed in.
+
+It is a global rather than a push for a specific reason: GTM runs its whole
+bootstrap sequence — Consent Initialization, Consent Default, Initialization,
+Consent Update — *before* it replays messages queued ahead of `gtm.js`. A push
+cannot be read at Consent Initialization. A global can.
+
+The same object also rides along as the `user_data` **parameter** on `login`,
+`logout` and `sign_up`.
+
+**3. Consent uses Consent Mode v2.**
+Defaults are set to `denied` in the `<head>` before `gtm.js` loads.
+`assets/js/consent.js` presents a corner panel and applies the visitor's choice with
+a standard `gtag('consent', 'update', …)` call. That is a `consent` *command*,
+not a named event, so it adds nothing to the event list above.
+
+**4. Everything waits for the container.**
+`assets/js/main.js` polls for `window.google_tag_manager['GTM-5GH7K454']` and holds
+every push until the container is confirmed loaded, with a ~10 second fallback
+so the site still works if GTM is blocked. Page-load `view_*` events are queued
+in the markup as `window.SW_PENDING_EVENTS` and flushed by `initPage()`.
+
+---
+
+## How it is put together
 
 ```
-app.php                   Front controller — every request routes through it
-index.php                 Homepage: promo + featured list
-category.php              Category listing (view_item_list)
-product.php               Product detail, configurator, documents (view_item)
-search.php                Search results (view_search_results)
-quiz.php                  Product quiz (quiz_start / quiz_complete)
-cart.php                  Cart, coupons (view_cart, begin_checkout)
-wishlist.php              Saved items
-checkout-shipping.php     Step 1 — shipping (add_shipping_info)
-checkout-payment.php      Step 2 — payment / COD (add_payment_info)
-thank-you.php             Step 3 — confirmation (purchase)
-account.php               Dashboard, user_data preview, refund
-register.php              Account creation (sign_up)
-downloads.php             Resource centre (view_document_list)
-download.php              Generates and serves a document as a PDF
-contact.php               Contact form (generate_lead)
-blog.php / blog-post.php  The Test Bench
-locations.php / location.php  Store locator
+app.php              front controller (Vercel function limit)
+vercel.json          build + rewrite config
 includes/
-  data.php                Categories, products, variants, promos, coupons, documents
-  functions.php           Helpers + GA4 item builder + card/document renderers
-  header.php              <head>, dataLayer bootstrap, user_data, GTM snippet
-  footer.php              Footer + script includes
-  pdf.php                 Dependency-free PDF writer
+  data.php           the whole catalogue, editorial, locations, documents
+  functions.php      helpers, ga_item(), the card renderer
+  header.php         dataLayer bootstrap, consent defaults, user_data, GTM
+  footer.php         newsletter, footer, script tags
+  pdf.php            dependency-free PDF writer for /download.php
 assets/
-  css/style.css           Styling
-  js/main.js              Cart/wishlist/coupons + interaction dataLayer pushes
-  js/content.js           Contact, newsletter, blog + location events
-  js/auth.js              Client-side accounts + user_data
-  js/router.js            SPA router — intercepts links, swaps <main>, pushState
-vercel.json               PHP runtime + routing for Vercel
+  css/style.css      the whole design system
+  css/consent.css    consent banner
+  js/main.js         cart, wishlist, coupons, and every ecommerce push
+  js/auth.js         accounts, user_data, login / logout / sign_up
+  js/consent.js      Consent Mode v2 banner
 ```
 
-## 🔧 Add your GTM container
+Pages: `index` `category` `product` `search` `cart` `checkout-shipping` `checkout-payment` `thank-you` `account` `register` `wishlist` `blog` `blog-post` `contact` `teams` `locations` `location` `builder` `downloads` `download`
 
-Open `includes/header.php` and replace the placeholder:
+- `/downloads.php` — geometry charts, torque values, sizing guides (generated PDFs)
+- **Category pages run a persistent left filter rail** (department, terrain, price band). Every filter change is a full page load, so each result set is its own impression with its own `item_list_id`.
 
-```php
-$GTM_ID = 'GTM-5GH7K454';   // ← this store's container ID
+### Where state lives
+
+Everything is `localStorage`, prefixed `sw_`:
+
+| Key | Holds |
+|-----|-------|
+| `sw_cart` | Cart lines |
+| `sw_wishlist` | Saved items |
+| `sw_coupon` | The applied promo code |
+| `sw_recent` | Recently viewed |
+| `sw_user` / `sw_session` | The account profile and whether it is signed in |
+| `sw_last_order` | The order the confirmation page reports |
+| `sw_purchase_fired` | Guards `purchase` against firing twice |
+| `sw_consent` | The consent choice |
+| `sw_leads` / `sw_messages` | Lead and contact submissions |
+
+To reset the site completely, clear site data in DevTools, or:
+
+```js
+Object.keys(localStorage).filter(k => k.startsWith('sw_')).forEach(k => localStorage.removeItem(k));
 ```
-
-Then in GTM, create Data Layer Variables and GA4 Event tags for the events
-above. Use **GTM Preview** + the browser console (`window.dataLayer`) to watch
-events fire as you click through the store.
-
-## 🚀 Deploy to Vercel
-
-Uses the community **`vercel-php`** runtime (configured in `vercel.json`).
-
-```bash
-npm i -g vercel
-vercel              # then follow the prompts
-vercel --prod       # promote to production
-```
-
-> **Note on the function count:** Vercel's Hobby plan allows **12 Serverless
-> Functions per deployment** and this site has 20 pages. `vercel.json`
-> therefore builds only `app.php` and rewrites every non-asset request to it,
-> which keeps the whole site at **one** function. Do not change `src` back to
-> `*.php` — the deploy will be rejected.
-
-## Local preview
-
-```bash
-php -S localhost:8000
-```
-
-Then open <http://localhost:8000>. (No build step, no dependencies.)
 
 ---
 
-*All brands, products, prices, reviews and addresses in this project are
-invented for training purposes.*
+## Working on the tracking
+
+Open DevTools and watch the dataLayer as you click around:
+
+```js
+window.dataLayer                    // everything so far
+window.SW_USER_DATA                 // the user_data global (null when signed out)
+dataLayer.filter(m => m.event)      // just the named events
+```
+
+GTM Preview mode is the better tool once you are wiring tags — it shows you the
+data model as each message lands, which is where parameter problems become
+obvious.
+
+A full pass through the funnel: add something to the cart, apply a promo code,
+check out through both steps, and land on the confirmation page. Then create an
+account, sign out, sign back in, and request a refund from the account page.
+That exercises every one of the eighteen events.

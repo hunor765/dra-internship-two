@@ -1,34 +1,33 @@
 <?php
 /**
- * Search results page.
+ * Search results.
  *
- * GA4 events:
- *   - view_search_results (on load, queued in <main> via $PAGE_DATALAYER) —
- *     carries the search_term, a results_count, and the matched products as a
- *     standard ecommerce item list so it can double as a view_item_list.
- *   - select_item / add_to_cart / add_to_wishlist (result cards, via main.js)
- *
- * There is no backend: matching is a simple case-insensitive substring search
- * across product name, brand, category and description.
+ * dataLayer on load : view_search_results — carries search_term and the
+ *                     matched products as a standard ecommerce item list.
+ * dataLayer on click: select_item, add_to_cart, add_to_wishlist
  */
 require_once __DIR__ . '/includes/functions.php';
 
 $q = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
-$PAGE_TITLE = $q !== '' ? ('Search · ' . $q) : 'Search';
+$PAGE_TITLE = $q !== '' ? ('Search: ' . $q) : 'Search';
 
 $listId   = 'search_results';
 $listName = 'Search Results';
 
-/** Case-insensitive substring match across the searchable fields. */
 function product_matches(array $p, string $needle): bool
 {
     if ($needle === '') {
         return false;
     }
     $hay = strtolower(implode(' ', [
+        $p['id'] ?? '',
         $p['name'] ?? '',
         $p['brand'] ?? '',
         category_name($p['category'] ?? ''),
+        terrain_name($p['terrain'] ?? ''),
+        $p['material'] ?? '',
+        implode(' ', array_keys($p['specs'] ?? [])),
+        implode(' ', array_values($p['specs'] ?? [])),
         $p['desc'] ?? '',
     ]));
     foreach (array_filter(explode(' ', strtolower($needle))) as $term) {
@@ -52,7 +51,7 @@ foreach ($results as $p) {
     $i++;
 }
 
-// Only fire view_search_results once the visitor has actually searched.
+// A zero-result search is still a search and still fires, with results_count 0.
 if ($q !== '') {
     $PAGE_DATALAYER = [[
         'event'         => 'view_search_results',
@@ -69,32 +68,36 @@ if ($q !== '') {
 require __DIR__ . '/includes/header.php';
 ?>
 
-<nav class="breadcrumb"><a href="/index.php">Home</a> / Search</nav>
+<nav class="trail"><a href="/index.php">Home</a> / Search</nav>
 
-<h1>Search</h1>
+<div class="bar"><h1>Search</h1><span class="bar__note">SKU, product, spec or material</span></div>
 
-<form class="search-page-form" role="search" data-search-form action="/search.php" method="get">
-  <input type="search" name="q" class="search-page-form__input"
-         placeholder="Search products…" aria-label="Search products"
+<form class="seek" role="search" action="/search.php" method="get"
+      style="max-width:520px;margin-bottom:30px;background:var(--panel);border-color:var(--edge);">
+  <input type="search" name="q" class="seek__input" style="width:100%;color:var(--carbon);"
+         placeholder="Try “tubeless”, “GRX”, “SW-BK” or “merino”" aria-label="Search products"
          value="<?= htmlspecialchars($q, ENT_QUOTES) ?>" autofocus>
-  <button type="submit" class="btn">Search</button>
+  <button type="submit" class="seek__btn" style="color:var(--carbon);">⌕</button>
 </form>
 
 <?php if ($q === ''): ?>
-  <div class="empty-state">
-    <p>Type a product, brand or category above to search the shop.</p>
+  <div class="blank">
+    <p>Search by product name, SKU, department, terrain or a spec value.</p>
   </div>
 <?php elseif (!$results): ?>
-  <div class="empty-state">
+  <div class="blank">
     <p>No results for <strong>&ldquo;<?= htmlspecialchars($q) ?>&rdquo;</strong>.</p>
-    <p class="muted">A <code>view_search_results</code> event still fired — with <code>results_count: 0</code>.</p>
-    <a class="btn" href="/index.php">Back to shop</a>
+    <p class="muted" style="font-family:var(--mono);font-size:.78rem;">
+      A <code>view_search_results</code> event still fired, with <code>results_count: 0</code>.
+    </p>
+    <a class="btn btn--ghost" href="/index.php">Back to the shop</a>
   </div>
 <?php else: ?>
-  <div class="section-head">
-    <h2><?= count($results) ?> result<?= count($results) === 1 ? '' : 's' ?> for &ldquo;<?= htmlspecialchars($q) ?>&rdquo;</h2>
+  <div class="bar">
+    <h2><?= count($results) ?> result<?= count($results) === 1 ? '' : 's' ?></h2>
+    <span class="bar__note">Query: <?= htmlspecialchars($q) ?></span>
   </div>
-  <div class="product-grid">
+  <div class="rack rack--4">
     <?php
     $idx = 1;
     foreach ($results as $p) {

@@ -1,22 +1,28 @@
 <?php
 /**
  * Homepage.
- * GA4 events fired here:
- *   - view_promotion  (hero banner, on load)
- *   - view_item_list  (featured products, on load)
- *   - select_promotion / select_item (on click, via main.js)
+ *
+ * dataLayer on load : view_promotion, view_item_list
+ * dataLayer on click: select_promotion, select_item, add_to_cart, add_to_wishlist
  */
 require_once __DIR__ . '/includes/functions.php';
 
-$PAGE_TITLE = 'Home';
+$PAGE_TITLE = 'Cycling & trail gear';
 
-// Featured = first 8 products across all categories.
-$featured = array_slice(array_values($PRODUCTS), 0, 8);
+// Featured = the highest rated two from each department.
+$featured = [];
+foreach ($CATEGORIES as $c) {
+    $inCat = products_in_category($c['id']);
+    usort($inCat, fn($a, $b) => $b['rating'] <=> $a['rating']);
+    foreach (array_slice($inCat, 0, 2) as $p) {
+        $featured[] = $p;
+    }
+}
+$featured = array_slice($featured, 0, 8);
 
-$listId   = 'featured';
-$listName = 'Featured Products';
+$listId   = 'home_featured';
+$listName = 'Homepage Featured';
 
-// Build the item list payload for view_item_list.
 $viewItems = [];
 $i = 1;
 foreach ($featured as $p) {
@@ -24,21 +30,12 @@ foreach ($featured as $p) {
     $i++;
 }
 
-$promo = $PROMOTIONS[0];
+$heroPromo  = ga_promotion('winter');
+$stripPromo = ga_promotion('fitting');
 
-// Page-load dataLayer events handed to header.php.
 $PAGE_DATALAYER = [
-    [
-        'event'      => 'view_promotion',
-        'ecommerce'  => [
-            'items' => [[
-                'promotion_id'   => $promo['promotion_id'],
-                'promotion_name' => $promo['promotion_name'],
-                'creative_name'  => $promo['creative_name'],
-                'creative_slot'  => $promo['creative_slot'],
-            ]],
-        ],
-    ],
+    ['event' => 'view_promotion', 'ecommerce' => ['items' => [$heroPromo]]],
+    ['event' => 'view_promotion', 'ecommerce' => ['items' => [$stripPromo]]],
     [
         'event'     => 'view_item_list',
         'ecommerce' => [
@@ -51,47 +48,84 @@ $PAGE_DATALAYER = [
 
 require __DIR__ . '/includes/header.php';
 
-$promoJson = attr_json([
-    'promotion_id'   => $promo['promotion_id'],
-    'promotion_name' => $promo['promotion_name'],
-    'creative_name'  => $promo['creative_name'],
-    'creative_slot'  => $promo['creative_slot'],
-]);
+$showcase = get_product('SW-BK-4100');
 ?>
 
 <section class="hero">
-  <h1>Upgrade your everyday tech</h1>
-  <p>Laptops, phones, audio and the accessories that tie it all together — honest specs, no upsell.</p>
-  <a class="btn" href="/category.php?id=laptops-computers"
-     data-select-promotion data-promotion="<?= $promoJson ?>">Shop the Summer Sale</a>
-  <span class="hero__emoji">💻</span>
+  <div class="hero__copy">
+    <p class="kicker">Winter clearance — up to 40% off</p>
+    <h1>Gear that survives the <em>descent</em></h1>
+    <p>
+      Bikes, wheels and kit specced by people who ride through the winter and
+      fix things themselves. Everything here has been ridden hard before we listed it.
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--key" href="/category.php?id=bikes"
+         data-select-promotion data-promotion="<?= attr_json($heroPromo) ?>">Shop the clearance</a>
+      <a class="btn" href="/builder.php" style="border-color:#2A3138;background:transparent;color:#fff;">Build your kit</a>
+    </div>
+  </div>
+
+  <div class="hero__art">
+    <div class="hero__spec">
+      <h3><?= htmlspecialchars($showcase['name']) ?></h3>
+      <span class="hero__sku"><?= htmlspecialchars($showcase['id']) ?></span>
+      <dl>
+        <?php $n = 0; foreach ($showcase['specs'] as $k => $v): if ($n++ >= 4) break; ?>
+          <div class="srow"><dt><?= htmlspecialchars($k) ?></dt><dd><?= htmlspecialchars($v) ?></dd></div>
+        <?php endforeach; ?>
+        <div class="srow"><dt>From</dt><dd><?= money($showcase['price']) ?></dd></div>
+      </dl>
+    </div>
+  </div>
 </section>
 
-<div class="notice">
-  <strong>Training site:</strong> This is a fictional shop for learning GA4 &amp; GTM.
-  Open your browser console and inspect <code>window.dataLayer</code> as you click around —
-  every action pushes a standard ecommerce event.
-</div>
+<section class="marks">
+  <div class="mark">
+    <span class="mark__n">01</span>
+    <h3>Ridden before listed</h3>
+    <p>Every product here has been through a season with staff before it reaches the site.</p>
+  </div>
+  <div class="mark">
+    <span class="mark__n">02</span>
+    <h3>Crash replacement</h3>
+    <p>Break a frame or a carbon wheel riding it? We replace it at cost. No arguments.</p>
+  </div>
+  <div class="mark">
+    <span class="mark__n">03</span>
+    <h3>Workshop backup</h3>
+    <p>Three days turnaround at any of our workshops, priority for account riders.</p>
+  </div>
+  <div class="mark">
+    <span class="mark__n">04</span>
+    <h3>Spares kept</h3>
+    <p>We stock consumables for everything we sell, for at least six years after discontinuation.</p>
+  </div>
+</section>
 
 <section>
-  <div class="section-head"><h2>Shop by category</h2></div>
-  <div class="cat-grid">
-    <?php foreach ($CATEGORIES as $cat): ?>
-      <a class="cat-tile" href="/category.php?id=<?= urlencode($cat['id']) ?>">
-        <div class="cat-tile__icon"><?= $cat['icon'] ?></div>
-        <h3><?= htmlspecialchars($cat['name']) ?></h3>
-        <p><?= htmlspecialchars($cat['blurb']) ?></p>
+  <div class="bar">
+    <h2>Departments</h2>
+    <span class="bar__note"><?= count($CATEGORIES) ?> departments · <?= count($PRODUCTS) ?> lines</span>
+  </div>
+  <div class="rack rack--5" style="grid-template-columns:repeat(<?= count($CATEGORIES) ?>,1fr);">
+    <?php foreach ($CATEGORIES as $c): ?>
+      <a class="tile" href="/category.php?id=<?= urlencode($c['id']) ?>" style="padding:22px 20px;gap:8px;">
+        <span class="mark__n"><?= htmlspecialchars($c['code']) ?></span>
+        <h3 style="font-size:1.05rem;"><?= htmlspecialchars($c['name']) ?></h3>
+        <p style="font-size:.84rem;color:var(--steel);margin:0;"><?= htmlspecialchars($c['blurb']) ?></p>
+        <span class="rail__n" style="margin-top:auto;padding-top:10px;"><?= count(products_in_category($c['id'])) ?> products</span>
       </a>
     <?php endforeach; ?>
   </div>
 </section>
 
-<section style="margin-top:44px;">
-  <div class="section-head">
-    <h2>Featured products</h2>
-    <a href="/category.php?id=laptops-computers">Browse all →</a>
+<section style="margin-top:56px;">
+  <div class="bar">
+    <h2>Best rated in stock</h2>
+    <a href="/category.php?id=bikes">All departments →</a>
   </div>
-  <div class="product-grid">
+  <div class="rack rack--4">
     <?php
     $idx = 1;
     foreach ($featured as $p) {
@@ -102,7 +136,16 @@ $promoJson = attr_json([
   </div>
 </section>
 
-<!-- Filled client-side from localStorage; fires view_item_list (Recently Viewed). -->
-<section class="recently-viewed" data-recently-viewed style="margin-top:44px;"></section>
+<section class="strip">
+  <div>
+    <h2>Free bike fitting with any frame</h2>
+    <p>Ninety minutes in the Amsterdam fit studio, included with every frame or complete bike. Worth €140, and it will do more for you than a wheel upgrade.</p>
+  </div>
+  <a class="btn" href="/locations.php"
+     data-select-promotion data-promotion="<?= attr_json($stripPromo) ?>">Book a fitting</a>
+</section>
+
+<!-- Filled from localStorage; fires view_item_list for "Recently Viewed". -->
+<section class="recently-viewed" data-recently-viewed style="margin-top:56px;"></section>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

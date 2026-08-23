@@ -1,11 +1,7 @@
 <?php
 /**
- * Single store page.
- *
- * dataLayer events:
- *   - view_location   (on load, queued in the <head>)
- *   - get_directions  (directions button, from content.js)
- *   - click_to_call   (phone link, from content.js)
+ * A single store / workshop. No dataLayer events — directions and phone are
+ * plain links.
  */
 require_once __DIR__ . '/includes/functions.php';
 
@@ -18,16 +14,6 @@ if (!$loc) {
 }
 
 $PAGE_TITLE = $loc['name'];
-
-$PAGE_DATALAYER = [[
-    'event'         => 'view_location',
-    'store_id'      => $loc['id'],
-    'store_name'    => $loc['name'],
-    'store_city'    => $loc['city'],
-    'store_country' => $loc['country'],
-    'is_flagship'   => !empty($loc['flagship']),
-]];
-
 require __DIR__ . '/includes/header.php';
 
 $mapsUrl = 'https://www.google.com/maps/search/?api=1&query='
@@ -35,67 +21,57 @@ $mapsUrl = 'https://www.google.com/maps/search/?api=1&query='
 $telUrl  = 'tel:' . preg_replace('/\s+/', '', $loc['phone']);
 ?>
 
-<nav class="breadcrumb">
+<nav class="trail">
   <a href="/index.php">Home</a> /
-  <a href="/locations.php">Locations</a> /
-  <?= htmlspecialchars($loc['name']) ?>
+  <a href="/locations.php">Stores</a> /
+  <?= htmlspecialchars($loc['city']) ?>
 </nav>
 
-<div class="location-detail">
+<div class="split">
   <div>
-    <div class="location-detail__hero" style="background:linear-gradient(135deg,<?= $loc['color'] ?>22,<?= $loc['color'] ?>55);">
-      <span class="location-detail__icon"><?= $loc['icon'] ?></span>
+    <div class="plate plate--lg" style="--plate-key:<?= $loc['color'] ?>;aspect-ratio:16/6;">
+      <span class="plate__grid"></span>
+      <span class="plate__code"><?= htmlspecialchars(strtoupper(substr($loc['city'], 0, 3))) ?></span>
+      <span class="plate__icon"><?= $loc['icon'] ?></span>
+      <span class="plate__sku"><?= htmlspecialchars($loc['address']) ?></span>
     </div>
 
-    <h2 style="margin-top:28px;">About this store</h2>
-    <p><?= htmlspecialchars($loc['blurb']) ?></p>
+    <div class="bar" style="margin-top:30px;"><h1><?= htmlspecialchars($loc['name']) ?></h1></div>
+    <p style="max-width:58ch;"><?= htmlspecialchars($loc['blurb']) ?></p>
 
-    <h2>What you'll find here</h2>
-    <ul class="tick-list">
+    <div class="bar" style="margin-top:30px;"><h2>Services here</h2></div>
+    <ul class="checks">
       <?php foreach ($loc['services'] as $svc): ?>
         <li><?= htmlspecialchars($svc) ?></li>
       <?php endforeach; ?>
     </ul>
   </div>
 
-  <aside class="summary">
-    <?php if (!empty($loc['flagship'])): ?>
-      <span class="location-card__badge" style="position:static;display:inline-block;margin-bottom:10px;">Flagship</span>
-    <?php endif; ?>
+  <aside class="box">
+    <p class="box__head">Visit</p>
+    <div class="box__body">
+      <p class="site__addr" style="margin-bottom:2px;"><?= htmlspecialchars($loc['address']) ?></p>
+      <p class="site__addr" style="margin-bottom:14px;">
+        <?= htmlspecialchars($loc['city']) ?>, <?= htmlspecialchars($loc['region']) ?>, <?= htmlspecialchars($loc['country']) ?>
+      </p>
 
-    <h3 style="margin-top:0;"><?= htmlspecialchars($loc['name']) ?></h3>
-
-    <p class="muted" style="margin:0 0 4px;"><?= htmlspecialchars($loc['address']) ?></p>
-    <p class="muted" style="margin:0 0 16px;">
-      <?= htmlspecialchars($loc['city']) ?>, <?= htmlspecialchars($loc['country']) ?>
-    </p>
-
-    <div class="summary__row"><span>Phone</span>
-      <span>
-        <a href="<?= htmlspecialchars($telUrl) ?>"
-           data-click-to-call
-           data-store-id="<?= htmlspecialchars($loc['id']) ?>"
-           data-store-name="<?= htmlspecialchars($loc['name']) ?>"><?= htmlspecialchars($loc['phone']) ?></a>
-      </span>
-    </div>
-
-    <h4 style="margin:18px 0 8px;">Opening hours</h4>
-    <?php foreach ($loc['hours'] as $day => $time): ?>
-      <div class="summary__row">
-        <span><?= htmlspecialchars($day) ?></span>
-        <span<?= $time === 'Closed' ? ' class="muted"' : '' ?>><?= htmlspecialchars($time) ?></span>
+      <div class="line">
+        <span>Phone</span>
+        <span><a href="<?= htmlspecialchars($telUrl) ?>"><?= htmlspecialchars($loc['phone']) ?></a></span>
       </div>
-    <?php endforeach; ?>
 
-    <a class="btn btn--block" style="margin-top:18px;"
-       href="<?= htmlspecialchars($mapsUrl) ?>"
-       target="_blank" rel="noopener"
-       data-get-directions
-       data-store-id="<?= htmlspecialchars($loc['id']) ?>"
-       data-store-name="<?= htmlspecialchars($loc['name']) ?>"
-       data-store-city="<?= htmlspecialchars($loc['city']) ?>">Get directions</a>
+      <p class="box__head" style="background:transparent;color:var(--steel);padding:14px 0 4px;font-size:.72rem;">Opening hours</p>
+      <?php foreach ($loc['hours'] as $day => $time): ?>
+        <div class="line">
+          <span><?= htmlspecialchars($day) ?></span>
+          <span<?= $time === 'Closed' ? ' class="muted"' : '' ?>><?= htmlspecialchars($time) ?></span>
+        </div>
+      <?php endforeach; ?>
 
-    <a class="btn btn--ghost btn--block" style="margin-top:10px;" href="/contact.php">Contact this store</a>
+      <a class="btn btn--key btn--block" style="margin-top:18px;"
+         href="<?= htmlspecialchars($mapsUrl) ?>" target="_blank" rel="noopener">Get directions</a>
+      <a class="btn btn--ghost btn--block" style="margin-top:8px;" href="/contact.php">Book the workshop</a>
+    </div>
   </aside>
 </div>
 

@@ -1,524 +1,843 @@
 <?php
 /**
- * Dummy data store for the "Volt & Vector" consumer electronics shop.
+ * Content store for "Switchback Supply" — a fictional cycling and trail
+ * gear outfitter.
  *
- * Everything here is fictional. No database is used — this file is the
- * single source of truth for categories, products and product variants.
+ * No database. This file is the single source of truth for the store profile,
+ * categories, products, coupons, promotions, editorial, workshops and PDFs.
  *
- * Product shape follows the GA4 ecommerce "item" convention so it maps
- * cleanly onto the dataLayer (item_id, item_name, item_brand, price, etc.).
+ * Product shape follows the GA4 ecommerce "item" convention so it maps cleanly
+ * onto the dataLayer (item_id, item_name, item_brand, price, …).
  */
 
 $STORE = [
-    'name'     => 'Volt & Vector',
-    'currency' => 'USD',
-    'icon'     => '💻',
+    'name'     => 'Switchback Supply',
+    'legal'    => 'Switchback Supply BV',
+    'currency' => 'EUR',
+    'symbol'   => '€',
+    'icon'     => '⛰',
+    'tagline'  => 'Gear that survives the descent.',
 ];
 
 /* ---------------------------------------------------------------------------
  * Categories
  * ------------------------------------------------------------------------ */
 $CATEGORIES = [
-    'laptops-computers' => [
-        'id'    => 'laptops-computers',
-        'name'  => 'Laptops & Computers',
-        'blurb' => 'Ultrabooks, mini desktops and sharp displays for work and play.',
-        'color' => '#2563eb',
-        'icon'  => '💻',
+    'bikes' => [
+        'id'    => 'bikes',
+        'name'  => 'Bikes & Frames',
+        'code'  => 'BK',
+        'blurb' => 'Gravel, trail and all-road builds specced for people who ride in bad weather on purpose.',
+        'color' => '#C8FF3D',
+        'icon'  => '🚲',
     ],
-    'phones-tablets' => [
-        'id'    => 'phones-tablets',
-        'name'  => 'Phones & Tablets',
-        'blurb' => 'Flagship-grade phones, tablets and wearables that keep up with you.',
-        'color' => '#7c3aed',
-        'icon'  => '📱',
+    'wheels-drivetrain' => [
+        'id'    => 'wheels-drivetrain',
+        'name'  => 'Wheels & Drivetrain',
+        'code'  => 'WD',
+        'blurb' => 'Wheelsets, cassettes, chains and cranks. The parts that wear out and the parts that should not.',
+        'color' => '#4EA8DE',
+        'icon'  => '⚙️',
     ],
-    'audio-headphones' => [
-        'id'    => 'audio-headphones',
-        'name'  => 'Audio & Headphones',
-        'blurb' => 'Noise-cancelling cans, true-wireless buds and speakers that punch.',
-        'color' => '#0891b2',
-        'icon'  => '🎧',
+    'apparel' => [
+        'id'    => 'apparel',
+        'name'  => 'Apparel',
+        'code'  => 'AP',
+        'blurb' => 'Bib shorts, shells and layers cut for riding position, not for standing still looking at them.',
+        'color' => '#FF7A45',
+        'icon'  => '🧥',
     ],
-    'accessories-peripherals' => [
-        'id'    => 'accessories-peripherals',
-        'name'  => 'Accessories & Peripherals',
-        'blurb' => 'Keyboards, mice, hubs and cables — the glue that ties a setup together.',
-        'color' => '#475569',
-        'icon'  => '⌨️',
+    'packs-luggage' => [
+        'id'    => 'packs-luggage',
+        'name'  => 'Packs & Luggage',
+        'code'  => 'PL',
+        'blurb' => 'Frame bags, seat packs and panniers that stay where you bolted them.',
+        'color' => '#A78BFA',
+        'icon'  => '🎒',
     ],
+    'tools-spares' => [
+        'id'    => 'tools-spares',
+        'name'  => 'Tools & Spares',
+        'code'  => 'TS',
+        'blurb' => 'Trailside fixes and workshop kit. Everything here has got somebody home at least once.',
+        'color' => '#F5D547',
+        'icon'  => '🔧',
+    ],
+];
+
+/* ---------------------------------------------------------------------------
+ * Terrain facets — used by the category sidebar filter.
+ * ------------------------------------------------------------------------ */
+$TERRAIN = [
+    'gravel'     => 'Gravel',
+    'trail'      => 'Trail / MTB',
+    'road'       => 'Road',
+    'bikepack'   => 'Bikepacking',
+    'allround'   => 'All-round',
 ];
 
 /* ---------------------------------------------------------------------------
  * Products
- *
- * "variants" is an optional list of selectable options. When present the
- * product page renders a variant selector and the chosen variant name is
- * sent to GA4 as item_variant.
  * ------------------------------------------------------------------------ */
 $PRODUCTS = [
-    /* ---- Laptops & Computers ------------------------------------------ */
-    'SKU-LAP-001' => [
-        'id'       => 'SKU-LAP-001',
-        'name'     => 'Aurora 14 Ultrabook',
-        'brand'    => 'Volt & Vector',
-        'category' => 'laptops-computers',
-        'price'    => 1099.00,
-        'rating'   => 4.8,
-        'desc'     => 'A featherweight 14" ultrabook with an all-day battery and a fanless design. Fictional silicon, entirely imaginary benchmarks, zero bloatware.',
-        'variants' => [
-            ['id' => '512gb', 'name' => '512GB SSD'],
-            ['id' => '1tb',   'name' => '1TB SSD'],
-            ['id' => '2tb',   'name' => '2TB SSD'],
+    /* ---------------- Bikes & frames ---------------- */
+    'SW-BK-4100' => [
+        'id'       => 'SW-BK-4100',
+        'name'     => 'Meridian AL Gravel',
+        'brand'    => 'Switchback',
+        'category' => 'bikes',
+        'price'    => 1899.00,
+        'rating'   => 4.7,
+        'terrain'  => 'gravel',
+        'weight'   => '9.8 kg',
+        'material' => '6069 triple-butted aluminium',
+        'warranty' => '5 years frame',
+        'specs'    => [
+            'Frame'      => '6069 triple-butted aluminium, T47 BB',
+            'Fork'       => 'Full carbon, 12×100 thru-axle, 3-pack mounts',
+            'Drivetrain' => 'Shimano GRX 1×12, 40T',
+            'Brakes'     => 'GRX hydraulic disc, 160/160 mm',
+            'Wheels'     => 'Switchback Trace 650b, 24 mm internal',
+            'Tyres'      => '47 mm tubeless, file tread',
+            'Clearance'  => '50 mm at 650b, 45 mm at 700c',
         ],
-        'options' => [
-            ['id' => 'memory', 'label' => 'Memory', 'choices' => [
-                ['id' => '16', 'name' => '16GB RAM', 'price' => 0],
-                ['id' => '32', 'name' => '32GB RAM', 'price' => 150.00],
-                ['id' => '64', 'name' => '64GB RAM', 'price' => 400.00],
+        'desc'     => 'The bike we sell most of, and the one most of the staff ride. Aluminium because it takes a hit and keeps going, and enough clearance that mud is an inconvenience rather than the end of the ride.',
+        'variants' => [
+            ['id' => 's',  'name' => 'S — 165–172 cm'],
+            ['id' => 'm',  'name' => 'M — 172–179 cm'],
+            ['id' => 'l',  'name' => 'L — 179–186 cm'],
+            ['id' => 'xl', 'name' => 'XL — 186–194 cm'],
+        ],
+        'options'  => [
+            ['id' => 'build', 'label' => 'Build level', 'choices' => [
+                ['id' => 'grx600',  'name' => 'GRX 600 mechanical', 'price' => 0],
+                ['id' => 'grx800',  'name' => 'GRX 800 mechanical', 'price' => 420.00],
+                ['id' => 'grxdi2',  'name' => 'GRX Di2 electronic',  'price' => 1150.00],
             ]],
-            ['id' => 'warranty', 'label' => 'Warranty', 'choices' => [
-                ['id' => '1yr', 'name' => '1-year standard',   'price' => 0],
-                ['id' => '3yr', 'name' => '3-year extended',    'price' => 99.00],
+            ['id' => 'wheels', 'label' => 'Wheel upgrade', 'choices' => [
+                ['id' => 'alloy',  'name' => 'Trace alloy (stock)', 'price' => 0],
+                ['id' => 'carbon', 'name' => 'Ridgeline carbon',    'price' => 890.00],
             ]],
         ],
     ],
-    'SKU-DSK-002' => [
-        'id'       => 'SKU-DSK-002',
-        'name'     => 'Vector Mini Desktop PC',
-        'brand'    => 'Volt & Vector',
-        'category' => 'laptops-computers',
+    'SW-BK-4210' => [
+        'id'       => 'SW-BK-4210',
+        'name'     => 'Cairn 140 Trail',
+        'brand'    => 'Switchback',
+        'category' => 'bikes',
+        'price'    => 2740.00,
+        'rating'   => 4.8,
+        'terrain'  => 'trail',
+        'weight'   => '13.4 kg',
+        'material' => 'Carbon front, alloy rear',
+        'warranty' => 'Lifetime frame',
+        'specs'    => [
+            'Frame'      => 'Carbon front triangle, alloy stays, 140 mm',
+            'Fork'       => '150 mm air, 44 mm offset',
+            'Drivetrain' => 'SRAM GX Eagle 1×12',
+            'Brakes'     => '4-piston, 200/180 mm',
+            'Wheels'     => '29 in, 30 mm internal, alloy',
+            'Tyres'      => '2.4 in front / 2.35 in rear',
+            'Geometry'   => '64.5° head angle, 77° seat angle',
+        ],
+        'desc'     => 'A 140 mm trail bike with a slack front and a steep seat tube, which is a long way of saying it climbs better than it has any right to and does not get frightening pointing down.',
+        'variants' => [
+            ['id' => 's',  'name' => 'S — 160–170 cm'],
+            ['id' => 'm',  'name' => 'M — 170–178 cm'],
+            ['id' => 'l',  'name' => 'L — 178–187 cm'],
+        ],
+        'options'  => [
+            ['id' => 'suspension', 'label' => 'Suspension', 'choices' => [
+                ['id' => 'select', 'name' => 'Select air (stock)', 'price' => 0],
+                ['id' => 'ultimate', 'name' => 'Ultimate air + coil shock', 'price' => 760.00],
+            ]],
+        ],
+    ],
+    'SW-BK-4315' => [
+        'id'       => 'SW-BK-4315',
+        'name'     => 'Meridian Frameset',
+        'brand'    => 'Switchback',
+        'category' => 'bikes',
         'price'    => 749.00,
         'rating'   => 4.6,
-        'desc'     => 'A palm-sized desktop that hides serious (make-believe) horsepower. Whisper-quiet and dressed for a tidy desk.',
-        'variants' => [],
-    ],
-    'SKU-MON-003' => [
-        'id'       => 'SKU-MON-003',
-        'name'     => '27" 4K IPS Monitor',
-        'brand'    => 'Volt & Vector',
-        'category' => 'laptops-computers',
-        'price'    => 329.00,
-        'rating'   => 4.7,
-        'desc'     => 'A colour-accurate 27" 4K IPS panel with slim bezels and USB-C passthrough. Factory-calibrated in our pretend lab.',
-        'variants' => [
-            ['id' => 'stand', 'name' => 'Standard Stand'],
-            ['id' => 'arm',   'name' => 'Ergo Arm Mount'],
+        'terrain'  => 'gravel',
+        'weight'   => '1.72 kg frame',
+        'material' => '6069 triple-butted aluminium',
+        'warranty' => '5 years frame',
+        'specs'    => [
+            'Frame'     => '6069 triple-butted aluminium, T47 BB',
+            'Fork'      => 'Full carbon, 3-pack mounts',
+            'Headset'   => 'Included, sealed cartridge',
+            'Routing'   => 'Internal, dropper-ready',
+            'Mounts'    => 'Triple bottle, top tube, fork 3-pack, rack',
+            'Clearance' => '50 mm at 650b',
         ],
-        'options' => [
-            ['id' => 'refresh', 'label' => 'Refresh rate', 'choices' => [
-                ['id' => '60',  'name' => '60Hz',  'price' => 0],
-                ['id' => '144', 'name' => '144Hz', 'price' => 40.00],
-            ]],
-            ['id' => 'cables', 'label' => 'Cable pack', 'choices' => [
-                ['id' => 'none',  'name' => 'No extra cables',   'price' => 0],
-                ['id' => 'bundle', 'name' => '+ HDMI & DP pack',  'price' => 12.00],
+        'desc'     => 'The Meridian frame and fork on their own, with headset and thru-axles, for people who already own a parts bin and strong opinions about what goes in it.',
+        'variants' => [
+            ['id' => 's',  'name' => 'S'],
+            ['id' => 'm',  'name' => 'M'],
+            ['id' => 'l',  'name' => 'L'],
+            ['id' => 'xl', 'name' => 'XL'],
+        ],
+        'options'  => [
+            ['id' => 'finish', 'label' => 'Finish', 'choices' => [
+                ['id' => 'raw',   'name' => 'Raw clearcoat', 'price' => 0],
+                ['id' => 'slate', 'name' => 'Slate matte',   'price' => 60.00],
+                ['id' => 'lime',  'name' => 'Hi-vis lime',   'price' => 60.00],
             ]],
         ],
     ],
 
-    /* ---- Phones & Tablets --------------------------------------------- */
-    'SKU-PHN-004' => [
-        'id'       => 'SKU-PHN-004',
-        'name'     => 'Halcyon X5 Smartphone',
-        'brand'    => 'Halcyon',
-        'category' => 'phones-tablets',
-        'price'    => 699.00,
-        'rating'   => 4.7,
-        'desc'     => 'A flagship-feel phone with a bright OLED, triple camera and a battery that laughs at a full day. Ships with an imaginary case.',
-        'variants' => [
-            ['id' => '128gb', 'name' => '128GB'],
-            ['id' => '256gb', 'name' => '256GB'],
-            ['id' => '512gb', 'name' => '512GB'],
+    /* ---------------- Wheels & drivetrain ---------------- */
+    'SW-WD-2201' => [
+        'id'       => 'SW-WD-2201',
+        'name'     => 'Ridgeline Carbon Wheelset',
+        'brand'    => 'Switchback',
+        'category' => 'wheels-drivetrain',
+        'price'    => 1240.00,
+        'rating'   => 4.9,
+        'terrain'  => 'gravel',
+        'weight'   => '1,480 g pair',
+        'material' => 'Carbon, hooked bead',
+        'warranty' => 'Lifetime, crash replacement',
+        'specs'    => [
+            'Rim depth'    => '32 mm',
+            'Internal'     => '25 mm',
+            'Hub'          => '6-pawl, 5° engagement',
+            'Spokes'       => '24 front / 24 rear, straight pull',
+            'Freehub'      => 'HG / XDR / Micro Spline',
+            'Max tyre'     => '55 mm',
+            'Rider limit'  => '120 kg system',
         ],
-        'options' => [
-            ['id' => 'protection', 'label' => 'Protection', 'choices' => [
-                ['id' => 'none',   'name' => 'No extras',              'price' => 0],
-                ['id' => 'bundle', 'name' => '+ Case & screen guard',  'price' => 29.00],
-            ]],
-            ['id' => 'care', 'label' => 'Care plan', 'choices' => [
-                ['id' => 'none', 'name' => 'No care plan',   'price' => 0],
-                ['id' => '2yr',  'name' => '+ 2-year care',    'price' => 79.00],
+        'desc'     => 'Hooked carbon rims, a hub that engages fast enough to matter on a technical climb, and a crash replacement policy we actually honour. Tubeless tape and valves in the box.',
+        'variants' => [
+            ['id' => 'hg',   'name' => 'Shimano HG freehub'],
+            ['id' => 'xdr',  'name' => 'SRAM XDR freehub'],
+            ['id' => 'ms',   'name' => 'Micro Spline freehub'],
+        ],
+        'options'  => [
+            ['id' => 'size', 'label' => 'Wheel size', 'choices' => [
+                ['id' => '700c', 'name' => '700c', 'price' => 0],
+                ['id' => '650b', 'name' => '650b', 'price' => 0],
             ]],
         ],
     ],
-    'SKU-TAB-005' => [
-        'id'       => 'SKU-TAB-005',
-        'name'     => 'Halcyon Tab S Tablet',
-        'brand'    => 'Halcyon',
-        'category' => 'phones-tablets',
-        'price'    => 459.00,
+    'SW-WD-2340' => [
+        'id'       => 'SW-WD-2340',
+        'name'     => 'Trace Alloy Wheelset',
+        'brand'    => 'Switchback',
+        'category' => 'wheels-drivetrain',
+        'price'    => 480.00,
         'rating'   => 4.5,
-        'desc'     => 'An 11" laminated-display tablet that doubles as a sketchpad and a movie screen. Stylus sold separately (in our imagination).',
-        'variants' => [
-            ['id' => 'wifi',   'name' => 'Wi-Fi'],
-            ['id' => 'wifi5g', 'name' => 'Wi-Fi + 5G'],
+        'terrain'  => 'allround',
+        'weight'   => '1,790 g pair',
+        'material' => '6061 alloy, tubeless',
+        'warranty' => '3 years',
+        'specs'    => [
+            'Rim depth'   => '24 mm',
+            'Internal'    => '24 mm',
+            'Hub'         => '4-pawl, 7.5° engagement',
+            'Spokes'      => '28 front / 28 rear, J-bend',
+            'Freehub'     => 'HG / XDR',
+            'Max tyre'    => '55 mm',
+            'Rider limit' => '130 kg system',
         ],
+        'desc'     => 'J-bend spokes because you can get them anywhere, and a rim that takes a dent rather than a crack. The sensible wheelset, and the one we fit to most winter bikes.',
+        'variants' => [
+            ['id' => 'hg',  'name' => 'Shimano HG freehub'],
+            ['id' => 'xdr', 'name' => 'SRAM XDR freehub'],
+        ],
+        'options'  => [],
     ],
-    'SKU-WCH-006' => [
-        'id'       => 'SKU-WCH-006',
-        'name'     => 'Halcyon Pulse Smartwatch',
-        'brand'    => 'Halcyon',
-        'category' => 'phones-tablets',
-        'price'    => 199.00,
+    'SW-WD-2455' => [
+        'id'       => 'SW-WD-2455',
+        'name'     => 'Sealed Chain & Cassette Kit',
+        'brand'    => 'Kettenwerk',
+        'category' => 'wheels-drivetrain',
+        'price'    => 148.00,
         'rating'   => 4.4,
-        'desc'     => 'A lightweight fitness watch tracking (fictional) heart-rate, sleep and 40+ workouts. Seven-day battery, always-on display.',
+        'terrain'  => 'allround',
+        'weight'   => '612 g',
+        'material' => 'Nickel-plated steel',
+        'warranty' => '2 years',
+        'specs'    => [
+            'Speeds'     => '12',
+            'Range'      => '10–51T',
+            'Chain'      => '126 links, quick link included',
+            'Coating'    => 'Nickel plate, waxed from new',
+            'Compatible' => 'Shimano HG / Micro Spline',
+        ],
+        'desc'     => 'Chain and cassette matched and pre-waxed, so the first two hundred kilometres are silent. Comes with a quick link and the wear gauge you will forget to use.',
         'variants' => [],
+        'options'  => [],
     ],
-
-    /* ---- Audio & Headphones ------------------------------------------- */
-    'SKU-HPN-007' => [
-        'id'       => 'SKU-HPN-007',
-        'name'     => 'Sonik NC700 Headphones',
-        'brand'    => 'Sonik',
-        'category' => 'audio-headphones',
-        'price'    => 249.00,
-        'rating'   => 4.8,
-        'desc'     => 'Over-ear active noise-cancelling headphones with plush memory-foam cups and 30-hour battery. Silence, on demand.',
-        'variants' => [
-            ['id' => 'black', 'name' => 'Midnight Black'],
-            ['id' => 'white', 'name' => 'Arctic White'],
-        ],
-        'options' => [
-            ['id' => 'engraving', 'label' => 'Engraving', 'choices' => [
-                ['id' => 'none',     'name' => 'No engraving', 'price' => 0],
-                ['id' => 'initials', 'name' => 'Initials',     'price' => 8.00],
-            ]],
-            ['id' => 'case', 'label' => 'Carry case', 'choices' => [
-                ['id' => 'soft', 'name' => 'Soft pouch',        'price' => 0],
-                ['id' => 'hard', 'name' => '+ Hard travel case',  'price' => 15.00],
-            ]],
-        ],
-    ],
-    'SKU-EAR-008' => [
-        'id'       => 'SKU-EAR-008',
-        'name'     => 'Sonik AirBuds Pro',
-        'brand'    => 'Sonik',
-        'category' => 'audio-headphones',
-        'price'    => 129.00,
+    'SW-WD-2510' => [
+        'id'       => 'SW-WD-2510',
+        'name'     => 'Terra 47 Tubeless Tyre',
+        'brand'    => 'Kettenwerk',
+        'category' => 'wheels-drivetrain',
+        'price'    => 62.00,
         'rating'   => 4.6,
-        'desc'     => 'True-wireless earbuds with adaptive ANC and a pocketable charging case. Sweat-resistant for imaginary workouts.',
-        'variants' => [],
-    ],
-    'SKU-SPK-009' => [
-        'id'       => 'SKU-SPK-009',
-        'name'     => 'Sonik Boom Bluetooth Speaker',
-        'brand'    => 'Sonik',
-        'category' => 'audio-headphones',
-        'price'    => 89.00,
-        'rating'   => 4.5,
-        'desc'     => 'A rugged, water-resistant speaker with room-filling sound and a 20-hour charge. Pair two for pretend stereo.',
+        'terrain'  => 'gravel',
+        'weight'   => '480 g',
+        'material' => '120 TPI casing',
+        'warranty' => '1 year',
+        'specs'    => [
+            'Width'    => '47 mm at 650b',
+            'Casing'   => '120 TPI, sidewall protection',
+            'Tread'    => 'File centre, shouldered edge',
+            'Pressure' => '1.8–3.2 bar',
+            'Tubeless' => 'Yes',
+        ],
+        'desc'     => 'Fast down the middle, grippy when you lean it over, and a sidewall that has survived every flint track we have thrown at it. Sold singly.',
         'variants' => [
-            ['id' => 'graphite', 'name' => 'Graphite'],
-            ['id' => 'coral',    'name' => 'Coral'],
+            ['id' => '650b', 'name' => '650b × 47'],
+            ['id' => '700c', 'name' => '700c × 42'],
+        ],
+        'options'  => [],
+    ],
+
+    /* ---------------- Apparel ---------------- */
+    'SW-AP-6120' => [
+        'id'       => 'SW-AP-6120',
+        'name'     => 'Traverse Bib Shorts',
+        'brand'    => 'Switchback',
+        'category' => 'apparel',
+        'price'    => 165.00,
+        'rating'   => 4.8,
+        'terrain'  => 'allround',
+        'weight'   => '198 g',
+        'material' => 'Recycled nylon / elastane',
+        'warranty' => '2 years stitching',
+        'specs'    => [
+            'Chamois'    => 'Multi-density, 6 h rated',
+            'Fabric'     => 'Recycled nylon, 210 gsm',
+            'Leg gripper'=> 'Raw-cut silicone-free',
+            'Straps'     => 'Mesh, drop-tail comfort break',
+            'Care'       => '30 °C, no softener',
+        ],
+        'desc'     => 'Six-hour chamois, raw-cut legs that do not leave a mark, and a drop tail so you do not have to strip to the waist at a petrol station.',
+        'variants' => [
+            ['id' => 'xs', 'name' => 'XS'],
+            ['id' => 's',  'name' => 'S'],
+            ['id' => 'm',  'name' => 'M'],
+            ['id' => 'l',  'name' => 'L'],
+            ['id' => 'xl', 'name' => 'XL'],
+        ],
+        'options'  => [
+            ['id' => 'cut', 'label' => 'Cut', 'choices' => [
+                ['id' => 'mens',  'name' => "Men's cut", 'price' => 0],
+                ['id' => 'womens','name' => "Women's cut", 'price' => 0],
+            ]],
+        ],
+    ],
+    'SW-AP-6240' => [
+        'id'       => 'SW-AP-6240',
+        'name'     => 'Coldfront 3L Shell',
+        'brand'    => 'Switchback',
+        'category' => 'apparel',
+        'price'    => 289.00,
+        'rating'   => 4.7,
+        'terrain'  => 'allround',
+        'weight'   => '310 g',
+        'material' => '3-layer membrane, PFC-free',
+        'warranty' => '3 years',
+        'specs'    => [
+            'Waterproof'  => '20,000 mm',
+            'Breathable'  => '25,000 g/m²/24h',
+            'Seams'       => 'Fully taped',
+            'Pockets'     => 'Two rear, one chest, all waterproof',
+            'Cut'         => 'Riding position, dropped hem',
+            'DWR'         => 'PFC-free',
+        ],
+        'desc'     => 'A proper three-layer shell cut for the drops rather than the pub. Pit zips, a hood that fits over a helmet, and rear pockets you can reach while moving.',
+        'variants' => [
+            ['id' => 's',  'name' => 'S'],
+            ['id' => 'm',  'name' => 'M'],
+            ['id' => 'l',  'name' => 'L'],
+            ['id' => 'xl', 'name' => 'XL'],
+        ],
+        'options'  => [
+            ['id' => 'colour', 'label' => 'Colour', 'choices' => [
+                ['id' => 'slate', 'name' => 'Slate',    'price' => 0],
+                ['id' => 'lime',  'name' => 'Hi-vis lime', 'price' => 0],
+                ['id' => 'black', 'name' => 'Black',    'price' => 0],
+            ]],
+        ],
+    ],
+    'SW-AP-6355' => [
+        'id'       => 'SW-AP-6355',
+        'name'     => 'Merino Base Layer 190',
+        'brand'    => 'Nordwol',
+        'category' => 'apparel',
+        'price'    => 78.00,
+        'rating'   => 4.6,
+        'terrain'  => 'allround',
+        'weight'   => '175 g',
+        'material' => '100% merino, 190 gsm',
+        'warranty' => '1 year',
+        'specs'    => [
+            'Weight'  => '190 gsm',
+            'Fibre'   => '18.5 micron merino',
+            'Seams'   => 'Flatlock, offset shoulder',
+            'Range'   => '−5 °C to 15 °C',
+            'Care'    => 'Machine wash 30 °C',
+        ],
+        'desc'     => 'The layer that makes a mediocre jacket work. Long enough in the body to stay tucked in, and it does not start smelling on day two of a tour.',
+        'variants' => [
+            ['id' => 's',  'name' => 'S'],
+            ['id' => 'm',  'name' => 'M'],
+            ['id' => 'l',  'name' => 'L'],
+            ['id' => 'xl', 'name' => 'XL'],
+        ],
+        'options'  => [
+            ['id' => 'sleeve', 'label' => 'Sleeve', 'choices' => [
+                ['id' => 'long',  'name' => 'Long sleeve',  'price' => 0],
+                ['id' => 'short', 'name' => 'Short sleeve', 'price' => -12.00],
+            ]],
         ],
     ],
 
-    /* ---- Accessories & Peripherals ------------------------------------ */
-    'SKU-KBD-010' => [
-        'id'       => 'SKU-KBD-010',
-        'name'     => 'Corevo Mechanical Keyboard',
-        'brand'    => 'Corevo',
-        'category' => 'accessories-peripherals',
-        'price'    => 119.00,
+    /* ---------------- Packs & luggage ---------------- */
+    'SW-PL-8110' => [
+        'id'       => 'SW-PL-8110',
+        'name'     => 'Contour Frame Bag 6L',
+        'brand'    => 'Switchback',
+        'category' => 'packs-luggage',
+        'price'    => 124.00,
         'rating'   => 4.7,
-        'desc'     => 'A hot-swappable mechanical keyboard with PBT keycaps and per-key RGB. Types like a dream, sounds like a treat.',
+        'terrain'  => 'bikepack',
+        'weight'   => '340 g',
+        'material' => 'X-Pac VX21, welded seams',
+        'warranty' => 'Lifetime repair',
+        'specs'    => [
+            'Volume'   => '6 litres',
+            'Fabric'   => 'X-Pac VX21, welded',
+            'Mounting' => 'Bolt-on or strap, both included',
+            'Zips'     => 'Water-resistant, dual pull',
+            'Ports'    => 'Hydration and cable pass-through',
+        ],
+        'desc'     => 'Welded rather than stitched, so water has nowhere to get in. Bolts straight to the Meridian frame mounts, or straps to anything else.',
         'variants' => [
-            ['id' => 'red',   'name' => 'Red (Linear)'],
-            ['id' => 'brown', 'name' => 'Brown (Tactile)'],
-            ['id' => 'blue',  'name' => 'Blue (Clicky)'],
+            ['id' => 's', 'name' => 'S — fits S/M frames'],
+            ['id' => 'l', 'name' => 'L — fits L/XL frames'],
         ],
-        'options' => [
-            ['id' => 'keycaps', 'label' => 'Keycaps', 'choices' => [
-                ['id' => 'standard', 'name' => 'Standard PBT',  'price' => 0],
-                ['id' => 'premium',  'name' => 'Premium doubleshot', 'price' => 25.00],
-            ]],
-            ['id' => 'wristrest', 'label' => 'Wrist rest', 'choices' => [
-                ['id' => 'none', 'name' => 'No wrist rest',    'price' => 0],
-                ['id' => 'wood', 'name' => '+ Walnut wrist rest', 'price' => 19.00],
-            ]],
-        ],
+        'options'  => [],
     ],
-    'SKU-MOU-011' => [
-        'id'       => 'SKU-MOU-011',
-        'name'     => 'Corevo Wireless Mouse',
-        'brand'    => 'Corevo',
-        'category' => 'accessories-peripherals',
-        'price'    => 39.00,
+    'SW-PL-8225' => [
+        'id'       => 'SW-PL-8225',
+        'name'     => 'Tailwind Seat Pack 14L',
+        'brand'    => 'Switchback',
+        'category' => 'packs-luggage',
+        'price'    => 148.00,
         'rating'   => 4.5,
-        'desc'     => 'A silent-click wireless mouse with a precise sensor and a two-month (imaginary) battery. Comfortable for all-day scrolling.',
+        'terrain'  => 'bikepack',
+        'weight'   => '470 g',
+        'material' => 'X-Pac VX42, roll-top',
+        'warranty' => 'Lifetime repair',
+        'specs'    => [
+            'Volume'    => '8–14 litres, roll-top',
+            'Fabric'    => 'X-Pac VX42',
+            'Stability' => 'Internal stiffener + side straps',
+            'Clearance' => 'Needs 200 mm exposed post',
+            'Light'     => 'Rear loop and daisy chain',
+        ],
+        'desc'     => 'The internal stiffener is the whole point — this is the seat pack that does not wag when you get out of the saddle. Roll it down to eight litres or fill it to fourteen.',
         'variants' => [],
+        'options'  => [
+            ['id' => 'harness', 'label' => 'Mounting', 'choices' => [
+                ['id' => 'strap',   'name' => 'Strap mount (stock)', 'price' => 0],
+                ['id' => 'harness', 'name' => 'Quick-release harness', 'price' => 54.00],
+            ]],
+        ],
     ],
-    'SKU-HUB-012' => [
-        'id'       => 'SKU-HUB-012',
-        'name'     => 'Corevo 7-in-1 USB-C Hub',
-        'brand'    => 'Corevo',
-        'category' => 'accessories-peripherals',
-        'price'    => 54.00,
+    'SW-PL-8340' => [
+        'id'       => 'SW-PL-8340',
+        'name'     => 'Commuter Pannier 20L',
+        'brand'    => 'Nordwol',
+        'category' => 'packs-luggage',
+        'price'    => 96.00,
         'rating'   => 4.4,
-        'desc'     => 'Turn one USB-C port into HDMI, USB-A, SD and pass-through charging. Aluminium shell that stays cool under (pretend) load.',
+        'terrain'  => 'road',
+        'weight'   => '820 g',
+        'material' => 'Recycled tarpaulin',
+        'warranty' => '5 years',
+        'specs'    => [
+            'Volume'   => '20 litres',
+            'Fabric'   => 'Recycled tarpaulin, welded',
+            'Mount'    => 'Hook-and-cam, fits 8–16 mm rails',
+            'Laptop'   => 'Padded 15 in sleeve',
+            'Carry'    => 'Shoulder strap included',
+        ],
+        'desc'     => 'Fully waterproof, takes a fifteen-inch laptop, and unclips into a shoulder bag without looking like you cycled in. Sold singly.',
+        'variants' => [
+            ['id' => 'black', 'name' => 'Black'],
+            ['id' => 'olive', 'name' => 'Olive'],
+        ],
+        'options'  => [],
+    ],
+
+    /* ---------------- Tools & spares ---------------- */
+    'SW-TS-1105' => [
+        'id'       => 'SW-TS-1105',
+        'name'     => 'Trailside Multi-Tool 17',
+        'brand'    => 'Switchback',
+        'category' => 'tools-spares',
+        'price'    => 54.00,
+        'rating'   => 4.8,
+        'terrain'  => 'trail',
+        'weight'   => '164 g',
+        'material' => 'S2 steel bits, alloy body',
+        'warranty' => 'Lifetime',
+        'specs'    => [
+            'Functions' => '17',
+            'Bits'      => 'S2 tool steel, hardened',
+            'Includes'  => 'Chain breaker, T25, spoke keys',
+            'Body'      => 'Forged alloy with magnet',
+            'Case'      => 'Included',
+        ],
+        'desc'     => 'Seventeen functions, a chain breaker that actually works under load, and a magnet so the bits stay put when your hands are cold and shaking.',
         'variants' => [],
+        'options'  => [],
+    ],
+    'SW-TS-1220' => [
+        'id'       => 'SW-TS-1220',
+        'name'     => 'Workshop Torque Driver',
+        'brand'    => 'Kettenwerk',
+        'category' => 'tools-spares',
+        'price'    => 118.00,
+        'rating'   => 4.7,
+        'terrain'  => 'allround',
+        'weight'   => '390 g',
+        'material' => 'Calibrated steel',
+        'warranty' => '3 years, recalibration included',
+        'specs'    => [
+            'Range'    => '2–14 Nm',
+            'Accuracy' => '±4%',
+            'Bits'     => '10 piece, S2 steel',
+            'Cert'     => 'Individually calibrated, certificate in box',
+            'Case'     => 'Moulded, wall-mountable',
+        ],
+        'desc'     => 'Two to fourteen newton metres, individually calibrated, with the certificate in the box. If you own carbon parts this is not optional.',
+        'variants' => [],
+        'options'  => [],
+    ],
+    'SW-TS-1335' => [
+        'id'       => 'SW-TS-1335',
+        'name'     => 'Tubeless Repair Kit',
+        'brand'    => 'Kettenwerk',
+        'category' => 'tools-spares',
+        'price'    => 28.00,
+        'rating'   => 4.5,
+        'terrain'  => 'gravel',
+        'weight'   => '92 g',
+        'material' => 'Alloy tool, rubber plugs',
+        'warranty' => '1 year',
+        'specs'    => [
+            'Plugs'   => '15 bacon strips, 5 mm',
+            'Tool'    => 'Alloy reamer + forked inserter',
+            'Extras'  => 'Valve core tool, spare cores',
+            'Storage' => 'Bar-end plug canister',
+            'Fits'    => 'Any drop or flat bar',
+        ],
+        'desc'     => 'Lives in your bar end so you cannot leave it at home. Fifteen plugs, a valve core tool, and the spare cores you will inevitably need.',
+        'variants' => [],
+        'options'  => [],
+    ],
+    'SW-TS-1450' => [
+        'id'       => 'SW-TS-1450',
+        'name'     => 'Trail Mini Pump 120psi',
+        'brand'    => 'Switchback',
+        'category' => 'tools-spares',
+        'price'    => 46.00,
+        'rating'   => 4.3,
+        'terrain'  => 'allround',
+        'weight'   => '128 g',
+        'material' => 'Alloy barrel',
+        'warranty' => '2 years',
+        'specs'    => [
+            'Max pressure' => '120 psi / 8.3 bar',
+            'Valve'        => 'Presta and Schrader, no swap',
+            'Hose'         => 'Flexible, stows in handle',
+            'Mount'        => 'Bottle cage bracket included',
+            'Length'       => '19 cm',
+        ],
+        'desc'     => 'A flexible hose that stows inside the handle, so you are not levering on a valve stem at the roadside. Gets a gravel tyre to riding pressure in about ninety strokes.',
+        'variants' => [],
+        'options'  => [],
     ],
 ];
 
 /* ---------------------------------------------------------------------------
- * Coupon / promo codes (advanced ecommerce).
- *
- * Applied on the cart; the code + discount ride through begin_checkout,
- * add_shipping_info, add_payment_info and purchase as the GA4 `coupon` param,
- * and the discount reduces the order value.
+ * Coupon / promo codes.
  * ------------------------------------------------------------------------ */
 $COUPONS = [
-    'VOLT10' => ['code' => 'VOLT10', 'type' => 'percent', 'amount' => 10,    'label' => '10% off your order'],
-    'TECH20' => ['code' => 'TECH20', 'type' => 'fixed',   'amount' => 20.00, 'label' => '$20 off your order'],
+    'SWITCH10'  => ['code' => 'SWITCH10',  'type' => 'percent', 'amount' => 10,    'label' => '10% off your order'],
+    'WINTER25'  => ['code' => 'WINTER25',  'type' => 'fixed',   'amount' => 25.00, 'label' => '€25 off orders over €150'],
 ];
 
 /* ---------------------------------------------------------------------------
- * Promotions (used for view_promotion / select_promotion events)
+ * Promotions (view_promotion / select_promotion)
  * ------------------------------------------------------------------------ */
 $PROMOTIONS = [
-    [
-        'promotion_id'   => 'PROMO_SUMMER25',
-        'promotion_name' => 'Summer Tech Sale',
-        'creative_name'  => 'hero_banner',
-        'creative_slot'  => 'homepage_hero',
+    'winter' => [
+        'promotion_id'   => 'PROMO_WINTERKIT',
+        'promotion_name' => 'Winter Kit Clearance',
+        'creative_name'  => 'hero_panel',
+        'creative_slot'  => 'home_hero',
+    ],
+    'fitting' => [
+        'promotion_id'   => 'PROMO_FREEFITTING',
+        'promotion_name' => 'Free Bike Fitting With Any Frame',
+        'creative_name'  => 'strip_banner',
+        'creative_slot'  => 'home_strip',
     ],
 ];
 
 /* ---------------------------------------------------------------------------
- * Product personalization quiz (quiz.php)
- *
- * Four questions; on completion the client picks a random handful of products
- * from the catalog as "recommendations" and fires quiz_complete +
- * view_item_list. The answers themselves don't filter — the match is random.
+ * Kit builder (builder.php)
  * ------------------------------------------------------------------------ */
-$QUIZ = [
-    'id'               => 'tech_finder',
-    'nav_label'        => 'Tech finder',
-    'title'            => 'Find your next gadget',
-    'intro'            => 'Answer four quick questions and we\'ll pull a few things from the shop that could be a good fit.',
-    'result_list_id'   => 'quiz_recommendations',
-    'result_list_name' => 'Quiz Recommendations',
-    'result_count'     => 3,
+$FINDER = [
+    'id'               => 'kit_builder',
+    'nav_label'        => 'Kit builder',
+    'title'            => 'Build your kit',
+    'intro'            => 'Answer four questions about how and where you ride, and we will pull a shortlist off the shelves. It is what the workshop staff would ask you anyway.',
+    'result_list_id'   => 'builder_recommendations',
+    'result_list_name' => 'Kit Builder Recommendations',
+    'result_count'     => 4,
     'questions'        => [
-        ['id' => 'use',      'q' => 'What are you shopping for?',   'a' => ['Work & productivity', 'Gaming', 'Everyday carry', 'A gift']],
-        ['id' => 'priority', 'q' => 'What matters most?',           'a' => ['Raw performance', 'Battery life', 'Portability', 'Price']],
-        ['id' => 'level',    'q' => 'Which describes you?',         'a' => ['Power user', 'Casual user', 'Creative pro', 'Just getting started']],
-        ['id' => 'budget',   'q' => 'Your budget?',                 'a' => ['Under $100', '$100–$500', '$500–$1000', 'Sky\'s the limit']],
+        ['id' => 'terrain',  'q' => 'Where do you actually ride?',      'a' => ['Gravel and farm tracks', 'Singletrack and trail centres', 'Tarmac, mostly', 'Loaded, for days at a time']],
+        ['id' => 'weather',  'q' => 'What do you ride in?',             'a' => ['Anything, all year', 'Dry days by choice', 'Winter commuting', 'Summer touring']],
+        ['id' => 'priority', 'q' => 'What matters most this season?',   'a' => ['Going faster', 'Staying dry', 'Carrying more', 'Fixing things myself']],
+        ['id' => 'budget',   'q' => 'Roughly what are you spending?',   'a' => ['Under €100', '€100–€400', '€400–€1,500', 'A whole new bike']],
     ],
 ];
 
 /* ---------------------------------------------------------------------------
- * Contact details (contact.php)
+ * Contact details
  * ------------------------------------------------------------------------ */
 $CONTACT = [
-    'email'    => 'support@voltandvector.example',
-    'phone'    => '+1 415 555 0142',
-    'hours'    => 'Mon–Sat, 8am–8pm (PT)',
-    'address'  => "Volt & Vector Inc.\n900 Circuit Avenue, Suite 400\nSan Vero, CA 94107\nUnited States",
+    'email'    => 'workshop@switchbacksupply.example',
+    'phone'    => '+31 20 555 0184',
+    'hours'    => 'Tue–Sat, 09:00–18:00 (CET)',
+    'address'  => "Switchback Supply BV\nVeerkade 22\n1012 XR Amsterdam\nNetherlands",
     'subjects' => [
-        'Order enquiry',
-        'Technical support',
-        'Warranty & repairs',
-        'Business & bulk orders',
-        'Something else',
+        'Order or delivery',
+        'Sizing and fit',
+        'Warranty or repair',
+        'Workshop booking',
+        'Clubs, teams and trade',
     ],
 ];
 
 /* ---------------------------------------------------------------------------
- * Newsletter block (footer + inline placements)
+ * Club, team and trade lead capture (teams.php)
+ *
+ * A working lead form. It emits no dataLayer event — this store's tracking
+ * spec is GA4 ecommerce plus login / logout / sign_up only.
  * ------------------------------------------------------------------------ */
-$NEWSLETTER = [
-    'heading' => 'The good stuff, before it sells out',
-    'blurb'   => 'Restock alerts, honest benchmarks and a heads-up on price drops. Roughly twice a month, never more.',
+$TEAMS = [
+    'heading' => 'Clubs, teams and trade',
+    'intro'   => 'We kit out about forty clubs and a handful of race teams across the Benelux. Group pricing starts at eight riders, custom apparel at twenty, and every account gets workshop priority through the season.',
+    'points'  => [
+        'Group pricing from eight riders, no season commitment',
+        'Custom club apparel from twenty units, six week lead time',
+        'Priority workshop slots for account riders through race season',
+        'Free race-day mechanic at two events per season',
+        'Demo fleet available for club test days',
+    ],
+    'sizes'   => ['8–20 riders', '20–50 riders', '50–120 riders', '120+ riders', 'Retail or trade account'],
+    'types'   => ['Cycling club', 'Race team', 'Tour operator', 'Retailer', 'Corporate or workplace'],
 ];
 
 /* ---------------------------------------------------------------------------
- * Blog
+ * Newsletter
+ * ------------------------------------------------------------------------ */
+$NEWSLETTER = [
+    'heading' => 'The Service Interval',
+    'blurb'   => 'Every fortnight: one workshop technique, one route worth the train fare, and honest notes on what broke in testing. No launch hype.',
+];
+
+/* ---------------------------------------------------------------------------
+ * Editorial
  * ------------------------------------------------------------------------ */
 $BLOG_META = [
-    'title' => 'The Test Bench',
-    'intro' => 'We take the gear apart, run it too hard, and write down what actually happened. No sponsored superlatives.',
+    'title' => 'The Workshop Log',
+    'intro' => 'What comes across the stand, what fails and why, and the maintenance arguments we keep having with customers who are usually right.',
 ];
 
 $BLOG_POSTS = [
-    'laptop-buying-guide' => [
-        'slug'      => 'laptop-buying-guide',
-        'title'     => 'How much laptop do you actually need?',
-        'excerpt'   => 'Most people overspend on the CPU and underspend on the screen and the RAM. Here is where the money is genuinely worth it.',
-        'author'    => 'Priya Raghunathan',
-        'date'      => '9 March 2026',
-        'category'  => 'Buying guides',
+    'tyre-pressure-is-the-free-upgrade' => [
+        'slug'      => 'tyre-pressure-is-the-free-upgrade',
+        'title'     => 'Tyre pressure is the only free upgrade left',
+        'category'  => 'Setup',
+        'author'    => 'Joran Feld',
+        'date'      => '4 April 2026',
         'read_time' => 7,
-        'icon'      => '💻',
-        'color'     => '#2563eb',
+        'color'     => '#C8FF3D',
+        'icon'      => '📉',
+        'excerpt'   => 'Most riders are ten to fifteen psi over where they should be, and it costs them grip, comfort and — counterintuitively — speed.',
         'body'      => [
-            ['type' => 'p',  'text' => 'Every spec sheet is designed to sell you the processor, because the processor is the number that sounds most like progress. It is also, for most people, the component that matters least.'],
-            ['type' => 'h2', 'text' => 'RAM is the upgrade you will actually feel'],
-            ['type' => 'p',  'text' => 'Sixteen gigabytes is the current floor for anyone who keeps more than a dozen browser tabs open, and almost nobody keeps fewer than a dozen browser tabs open. Going from 8GB to 16GB will transform a machine. Going from a fast chip to a slightly faster chip will not.'],
-            ['type' => 'p',  'text' => 'Check whether the RAM is soldered before you buy. On most thin laptops it is, which means the number you choose at checkout is the number you live with for the life of the machine.'],
-            ['type' => 'h2', 'text' => 'You look at the screen for eight hours a day'],
-            ['type' => 'p',  'text' => 'A dim, low-contrast panel makes a fast laptop feel cheap every single day you own it. Aim for 400 nits and full sRGB coverage. This is the single upgrade people thank us for most often, and the one they were least planning to make.'],
-            ['type' => 'quote', 'text' => 'Nobody has ever finished a workday and thought: I wish this thing had 200 more megahertz.'],
-            ['type' => 'h2', 'text' => 'When the CPU does matter'],
-            ['type' => 'p',  'text' => 'Video encoding, large compiles and 3D work are genuinely CPU-bound, and if that is your job then buy the fast chip without guilt. If your heaviest task is a spreadsheet and forty tabs, the mid-tier chip has been enough for about four years now.'],
-            ['type' => 'h2', 'text' => 'The boring advice'],
-            ['type' => 'p',  'text' => 'Spend on RAM, the screen and the keyboard. Save on the processor. Buy the bigger SSD, because it is the one thing you cannot fix later with an external box and a shrug.'],
+            ['type' => 'p',  'text' => 'Almost every bike that comes into the workshop for a "it feels harsh" complaint is running too much pressure. Not slightly too much. Frequently fifteen psi over anything defensible for the tyre, the rider and the surface.'],
+            ['type' => 'h2', 'text' => 'Where the myth came from'],
+            ['type' => 'p',  'text' => 'For decades the received wisdom was that harder equals faster, and on a perfectly smooth drum in a laboratory that is true. On an actual road it stops being true well before you reach the pressure printed on your sidewall.'],
+            ['type' => 'p',  'text' => 'The reason is impedance. Above a certain pressure the tyre stops absorbing surface texture and starts transmitting it into the bike and the rider. Your body absorbs that energy instead, and your body is a far worse suspension medium than forty grams of rubber.'],
+            ['type' => 'quote', 'text' => 'The fastest pressure is the lowest one that does not let the rim hit the ground. Everything above that is you paying for nothing.'],
+            ['type' => 'h2', 'text' => 'A starting point that is not a formula'],
+            ['type' => 'p',  'text' => 'Take your system weight — you, the bike, and everything strapped to it. Divide it in kilos by two to get a rough front and rear split, weighted about 40/60. Then for a 47 mm tubeless gravel tyre, start near 1.9 bar rear and 1.7 bar front for an eighty kilo system, and adjust from there.'],
+            ['type' => 'p',  'text' => 'Go down in tenths of a bar, not in whole units. You are looking for the point where the tyre starts feeling vague in corners or you hear the rim on a hard hit. Come up one tenth from there and stop.'],
+            ['type' => 'h2', 'text' => 'What actually changes'],
+            ['type' => 'p',  'text' => 'Grip improves first and most obviously, particularly on loose-over-hard surfaces. Comfort follows. Rolling resistance on real surfaces usually improves too, though you will not feel that directly — you will just be less tired at hour four.'],
+            ['type' => 'p',  'text' => 'One caveat worth taking seriously: if you are running tubes, your floor for pinch flats is meaningfully higher. This advice is written for tubeless setups, and it is the strongest argument for converting.'],
         ],
     ],
-    'mechanical-keyboards' => [
-        'slug'      => 'mechanical-keyboards',
-        'title'     => 'Mechanical keyboards, explained without the cult',
-        'excerpt'   => 'Linear, tactile or clicky — what the switch names mean, and how to pick one without falling down a very expensive hole.',
-        'author'    => 'Marcus Oyelaran',
-        'date'      => '21 February 2026',
-        'category'  => 'Peripherals',
+    'why-your-bottom-bracket-creaks' => [
+        'slug'      => 'why-your-bottom-bracket-creaks',
+        'title'     => 'Why your bottom bracket creaks (it usually is not the bottom bracket)',
+        'category'  => 'Workshop',
+        'author'    => 'Ines Halvorsen',
+        'date'      => '11 March 2026',
+        'read_time' => 6,
+        'color'     => '#4EA8DE',
+        'icon'      => '🔩',
+        'excerpt'   => 'A creak under load travels through the frame, so where you hear it and where it comes from are rarely the same place.',
+        'body'      => [
+            ['type' => 'p',  'text' => 'Roughly one in five bikes booked in for a bottom bracket replacement does not need one. The creak is real, the diagnosis is wrong, and the customer has usually already bought a bottom bracket.'],
+            ['type' => 'h2', 'text' => 'Sound travels through aluminium'],
+            ['type' => 'p',  'text' => 'A frame is a rigid structure. A noise generated at the saddle rails is transmitted through the seatpost, the seat tube and into the bottom bracket shell, which is where your ears — sitting directly above it and pedalling — will place it.'],
+            ['type' => 'p',  'text' => 'This is why "it creaks when I pedal hard" is not diagnostic. Everything creaks when you pedal hard, because that is when the frame is loaded.'],
+            ['type' => 'h2', 'text' => 'The order we actually check'],
+            ['type' => 'p',  'text' => 'Saddle rail clamp first, because it is the most common and takes thirty seconds. Then the seatpost itself: out, cleaned, correct paste or carbon grip depending on material, back in to the right torque.'],
+            ['type' => 'p',  'text' => 'Then pedals. Pedal threads dry out and a dry pedal thread creaks convincingly under load. Then chainring bolts, then crank interface, and only then the bottom bracket bearings themselves.'],
+            ['type' => 'quote', 'text' => 'If you replace a part and the noise persists, you have not fixed anything. You have just spent money and eliminated one suspect.'],
+            ['type' => 'h2', 'text' => 'The one that catches everybody'],
+            ['type' => 'p',  'text' => 'Bottle cage bolts. A loose cage bolt against a frame boss produces a creak indistinguishable from a drivetrain noise, and nobody checks them because nobody believes it. Check them.'],
+        ],
+    ],
+    'against-the-n-plus-one-bike' => [
+        'slug'      => 'against-the-n-plus-one-bike',
+        'title'     => 'Against N+1: the case for owning fewer bikes',
+        'category'  => 'Opinion',
+        'author'    => 'Joran Feld',
+        'date'      => '19 February 2026',
+        'read_time' => 8,
+        'color'     => '#FF7A45',
+        'icon'      => '🚲',
+        'excerpt'   => 'We sell bikes for a living, so take this with appropriate salt. Most people would ride more on one well-set-up bike than on three compromised ones.',
+        'body'      => [
+            ['type' => 'p',  'text' => 'The industry joke is that the correct number of bikes is N+1, where N is however many you currently own. It is a good joke and it has sold an enormous number of bicycles, including some of ours.'],
+            ['type' => 'h2', 'text' => 'What actually happens with three bikes'],
+            ['type' => 'p',  'text' => 'One of them is set up properly. The other two have a slightly wrong saddle height, tyres that have been at the wrong pressure for four months, and a chain nobody has waxed since autumn. You ride the good one and feel vaguely guilty about the others.'],
+            ['type' => 'p',  'text' => 'Maintenance does not divide across a fleet; it multiplies. Three drivetrains wear whether or not you ride them, three sets of tubeless sealant dry out, and three bikes take up the space and attention that one bike would have received completely.'],
+            ['type' => 'h2', 'text' => 'The genuine exception'],
+            ['type' => 'p',  'text' => 'If you race, you need a race bike and a training bike, and that is not a lifestyle choice — it is a logistics requirement. Similarly, a dedicated winter commuter with mudguards and dynamo lighting earns its space in a way a third summer bike does not.'],
+            ['type' => 'quote', 'text' => 'A bike you have to prepare before riding is a bike you will not ride on a marginal Tuesday evening. And marginal Tuesday evenings are most of cycling.'],
+            ['type' => 'h2', 'text' => 'What we would rather sell you'],
+            ['type' => 'p',  'text' => 'A second wheelset. It changes the bike more than a second bike does, costs a fraction as much, takes ninety seconds to swap and does not need its own drivetrain. Gravel tyres on one, fast road rubber on the other, and you have covered most of the ground a two-bike stable would.'],
+        ],
+    ],
+    'wax-your-chain' => [
+        'slug'      => 'wax-your-chain',
+        'title'     => 'Wax your chain. Yes, it is worth the faff.',
+        'category'  => 'Maintenance',
+        'author'    => 'Ines Halvorsen',
+        'date'      => '30 January 2026',
         'read_time' => 5,
-        'icon'      => '⌨️',
-        'color'     => '#475569',
+        'color'     => '#F5D547',
+        'icon'      => '🕯️',
+        'excerpt'   => 'Immersion waxing sounds like an affectation until you get four thousand kilometres out of a chain and never touch a degreaser again.',
         'body'      => [
-            ['type' => 'p',  'text' => 'The mechanical keyboard community is welcoming, deeply knowledgeable, and completely incapable of giving a short answer. So here is the short answer.'],
-            ['type' => 'h2', 'text' => 'There are three kinds of switch'],
-            ['type' => 'p',  'text' => 'Linear switches go straight down with no bump. Tactile switches have a small bump partway down so you feel the moment the key registers. Clicky switches have that bump plus an audible click, and will make you unpopular in a shared office within roughly one week.'],
-            ['type' => 'p',  'text' => 'That is genuinely it. Everything else — the springs, the lubing, the forty-dollar keycaps — is refinement on top of that one choice.'],
-            ['type' => 'h2', 'text' => 'Which should you buy?'],
-            ['type' => 'p',  'text' => 'If you mostly type, get tactile. The feedback reduces the force you use, and your hands will thank you at 5pm. If you mostly game, get linear, because the smooth travel is faster for rapid repeats. If you live alone and want to enjoy yourself, get clicky.'],
-            ['type' => 'quote', 'text' => 'Buy a switch tester for eight dollars before you buy a keyboard for a hundred and eighty. It is the cheapest mistake you will ever avoid.'],
-            ['type' => 'h2', 'text' => 'The upgrade nobody mentions'],
-            ['type' => 'p',  'text' => 'A wrist rest and the right keyboard height will do more for your comfort than any switch. The best keyboard in the world, at the wrong angle, is still the wrong keyboard.'],
-        ],
-    ],
-    'headphone-anc' => [
-        'slug'      => 'headphone-anc',
-        'title'     => 'What noise cancelling can and cannot do',
-        'excerpt'   => 'It is brilliant on a plane and nearly useless against the person talking next to you. Here is the physics, briefly.',
-        'author'    => 'Priya Raghunathan',
-        'date'      => '6 February 2026',
-        'category'  => 'Audio',
-        'read_time' => 4,
-        'icon'      => '🎧',
-        'color'     => '#0891b2',
-        'body'      => [
-            ['type' => 'p',  'text' => 'Customers return noise-cancelling headphones for one reason more than any other: they bought them to block out an open-plan office, and they do not block out an open-plan office. The headphones are working perfectly. The expectation was wrong.'],
-            ['type' => 'h2', 'text' => 'It works by prediction'],
-            ['type' => 'p',  'text' => 'Active noise cancelling listens to incoming sound and plays the exact opposite waveform back at you. To do that it has to predict what the sound will do next, which is straightforward for a steady, low-frequency drone and nearly impossible for something irregular.'],
-            ['type' => 'h2', 'text' => 'Which is why engines vanish and speech does not'],
-            ['type' => 'p',  'text' => 'A jet engine, a train, an air conditioner, a bus — all constant, all low, all predictable, all gone. A colleague explaining their weekend is sudden, mid-range and unpredictable. The chip cannot see it coming, so it cannot cancel it.'],
-            ['type' => 'quote', 'text' => 'ANC cancels drones. If you want to cancel humans, you want isolation, and isolation is a physical seal — not a chip.'],
-            ['type' => 'h2', 'text' => 'What to buy for an office'],
-            ['type' => 'p',  'text' => 'Closed-back over-ears with a good clamp, or well-fitted in-ears with foam tips. The passive seal is doing the real work against voices. Treat the ANC as a pleasant bonus for your commute rather than the feature you are paying for.'],
-        ],
-    ],
-    'ssd-vs-hdd' => [
-        'slug'      => 'ssd-vs-hdd',
-        'title'     => 'Your slow computer is almost certainly the drive',
-        'excerpt'   => 'Before you replace the whole machine, check what it is booting from. A £45 part often buys you three more years.',
-        'author'    => 'Marcus Oyelaran',
-        'date'      => '15 January 2026',
-        'category'  => 'Upgrades',
-        'read_time' => 4,
-        'icon'      => '🖥️',
-        'color'     => '#7c3aed',
-        'body'      => [
-            ['type' => 'p',  'text' => 'People bring us six-year-old laptops and ask which new one to buy. About half the time we hand the old one back with a different drive in it and they never come back.'],
-            ['type' => 'h2', 'text' => 'The gap is not small'],
-            ['type' => 'p',  'text' => 'A spinning hard disk physically moves an arm to find your data. A solid-state drive does not move at all. The difference in random read speed is not fifty percent — it is a factor of a hundred or more, and random reads are exactly what booting and opening apps consist of.'],
-            ['type' => 'h2', 'text' => 'How to tell what you have'],
-            ['type' => 'p',  'text' => 'If the machine makes a faint whirring sound when it wakes up, or if it takes more than thirty seconds to reach a usable desktop, you almost certainly have a spinning disk. Anything sold before about 2017 at the budget end shipped with one as standard.'],
-            ['type' => 'quote', 'text' => 'The cheapest fast computer is usually the slow one you already own.'],
-            ['type' => 'h2', 'text' => 'When it really is time to replace'],
-            ['type' => 'p',  'text' => 'If the machine is already on an SSD and still crawling, then yes — the drive is not your problem, and it is a fair moment to start shopping. Check the easy thing first, though. It costs an afternoon and it is free to find out.'],
+            ['type' => 'p',  'text' => 'Every few months someone in the workshop tries to talk a customer out of wet lube and into wax, and every few months that customer looks at the slow cooker on the bench and decides we have lost the plot. Then some of them try it, and none of them go back.'],
+            ['type' => 'h2', 'text' => 'Why it works'],
+            ['type' => 'p',  'text' => 'Wet lube is sticky. Sticky attracts grit. Grit turns your drivetrain into a grinding paste, which is why a wet-lubed chain goes black within two rides and takes your cassette with it.'],
+            ['type' => 'p',  'text' => 'Wax is dry. Grit does not stick to it; it falls off. A waxed chain stays clean to the touch through an entire winter, and drivetrain wear drops dramatically because there is no abrasive slurry in the rollers.'],
+            ['type' => 'h2', 'text' => 'The honest downsides'],
+            ['type' => 'p',  'text' => 'The initial strip is genuinely tedious. A new chain arrives with a factory grease that has to come off completely, which means solvent, agitation and patience. Do it once, properly, and never again for the life of that chain.'],
+            ['type' => 'p',  'text' => 'Re-waxing means taking the chain off, which means a quick link and a pair of pliers every three hundred to five hundred kilometres. It is fifteen minutes, and you can do a rotation of three chains so one is always ready.'],
+            ['type' => 'quote', 'text' => 'You are trading a fiddly hour once for never degreasing a cassette again. We think that is a good trade.'],
+            ['type' => 'p',  'text' => 'And if you cannot face the slow cooker: buy chains that come pre-waxed, run them until they need re-waxing, and send them to a service. Several exist. We do it in-house for account customers.'],
         ],
     ],
 ];
 
 /* ---------------------------------------------------------------------------
- * Store locations
+ * Workshops / stores
  * ------------------------------------------------------------------------ */
 $LOCATIONS = [
-    'san-vero-flagship' => [
-        'id'          => 'san-vero-flagship',
-        'name'        => 'San Vero Flagship',
-        'city'        => 'San Vero',
-        'country'     => 'United States',
-        'address'     => '900 Circuit Avenue',
-        'phone'       => '+1 415 555 0142',
-        'hours_short' => 'Open daily · 10am–8pm',
+    'amsterdam-veerkade' => [
+        'id'          => 'amsterdam-veerkade',
+        'name'        => 'Amsterdam Workshop',
+        'city'        => 'Amsterdam',
+        'region'      => 'Noord-Holland',
+        'country'     => 'Netherlands',
+        'address'     => 'Veerkade 22',
+        'phone'       => '+31 20 555 0184',
+        'hours_short' => 'Tue–Sat · 09:00–18:00',
         'flagship'    => true,
-        'icon'        => '⚡',
-        'color'       => '#2563eb',
-        'blurb'       => 'Three floors, a full repair bar, and a listening room that is properly treated rather than just carpeted. Every laptop on the floor is powered on and unlocked — go and actually type on them.',
+        'icon'        => '🔧',
+        'color'       => '#C8FF3D',
+        'blurb'       => 'Head office, main workshop and the demo fleet. Six stands, a wheel-building bench and a fit studio in the back.',
         'services'    => [
-            'Walk-in repair bar, no appointment',
-            'Treated listening room for headphones',
-            'Data migration while you wait',
-            'Trade-in valuation on the spot',
-            'Free workshops most Saturdays',
+            'Full workshop — six stands, same-week turnaround',
+            'Bike fitting studio, 90 minute sessions',
+            'Wheel building and truing',
+            'Demo fleet — gravel and trail, book online',
+            'Suspension service, in-house',
         ],
         'hours'       => [
-            'Monday'    => '10:00 – 20:00',
-            'Tuesday'   => '10:00 – 20:00',
-            'Wednesday' => '10:00 – 20:00',
-            'Thursday'  => '10:00 – 21:00',
-            'Friday'    => '10:00 – 21:00',
-            'Saturday'  => '10:00 – 20:00',
-            'Sunday'    => '11:00 – 18:00',
+            'Monday' => 'Closed', 'Tuesday' => '09:00 – 18:00', 'Wednesday' => '09:00 – 18:00',
+            'Thursday' => '09:00 – 20:00', 'Friday' => '09:00 – 18:00',
+            'Saturday' => '09:00 – 17:00', 'Sunday' => 'Closed',
         ],
     ],
-    'northgate-tech' => [
-        'id'          => 'northgate-tech',
-        'name'        => 'Northgate Tech Hub',
-        'city'        => 'Northgate',
-        'country'     => 'United States',
-        'address'     => '12 Anode Row',
-        'phone'       => '+1 206 555 0198',
-        'hours_short' => 'Mon–Sat · 9am–7pm',
+    'utrecht-spoorlaan' => [
+        'id'          => 'utrecht-spoorlaan',
+        'name'        => 'Utrecht Store',
+        'city'        => 'Utrecht',
+        'region'      => 'Utrecht',
+        'country'     => 'Netherlands',
+        'address'     => 'Spoorlaan 8',
+        'phone'       => '+31 30 555 0126',
+        'hours_short' => 'Mon–Sat · 10:00–19:00',
         'flagship'    => false,
-        'icon'        => '🔌',
-        'color'       => '#0891b2',
-        'blurb'       => 'Our business-focused store. Bulk fleet orders, on-site deployment and a service desk that will actually answer the phone before the third ring.',
+        'icon'        => '🚉',
+        'color'       => '#4EA8DE',
+        'blurb'       => 'Two minutes from Utrecht Centraal, built around commuters. Same-day puncture and brake work, no appointment.',
         'services'    => [
-            'Business and education fleet pricing',
-            'On-site deployment and imaging',
-            'Loaner machines during repairs',
-            'Next-day delivery across the metro',
+            'Walk-in repairs while you wait',
+            'Full apparel and luggage range',
+            'Commuter servicing packages',
+            'Click and collect from 11:00 next day',
         ],
         'hours'       => [
-            'Monday'    => '9:00 – 19:00',
-            'Tuesday'   => '9:00 – 19:00',
-            'Wednesday' => '9:00 – 19:00',
-            'Thursday'  => '9:00 – 19:00',
-            'Friday'    => '9:00 – 19:00',
-            'Saturday'  => '10:00 – 17:00',
-            'Sunday'    => 'Closed',
+            'Monday' => '10:00 – 19:00', 'Tuesday' => '10:00 – 19:00', 'Wednesday' => '10:00 – 19:00',
+            'Thursday' => '10:00 – 21:00', 'Friday' => '10:00 – 19:00',
+            'Saturday' => '10:00 – 18:00', 'Sunday' => 'Closed',
         ],
     ],
-    'harbourside-audio' => [
-        'id'          => 'harbourside-audio',
-        'name'        => 'Harbourside Audio Room',
-        'city'        => 'Harbourside',
-        'country'     => 'United States',
-        'address'     => '5 Lumen Quay',
-        'phone'       => '+1 617 555 0166',
-        'hours_short' => 'Tue–Sun · 11am–7pm',
+    'ghent-koolkaai' => [
+        'id'          => 'ghent-koolkaai',
+        'name'        => 'Ghent Outpost',
+        'city'        => 'Ghent',
+        'region'      => 'East Flanders',
+        'country'     => 'Belgium',
+        'address'     => 'Koolkaai 41',
+        'phone'       => '+32 9 555 0193',
+        'hours_short' => 'Wed–Sun · 10:00–18:00',
         'flagship'    => false,
-        'icon'        => '🎧',
-        'color'       => '#7c3aed',
-        'blurb'       => 'A small shop dedicated almost entirely to audio. Bring your own music, take as long as you like, and nobody will hover behind you while you decide.',
+        'icon'        => '🇧🇪',
+        'color'       => '#FF7A45',
+        'blurb'       => 'Our Flanders base, opened for the cobbled classics season and kept open because nobody wanted to close it.',
         'services'    => [
-            'Extended listening sessions — bring your own files',
-            'Headphone measurement and comparison',
-            'Custom in-ear fitting appointments',
-            'Cable and amp advice that is not upselling',
+            'Cobbled-classics setup and advice',
+            'Group ride departures, Saturday 08:00',
+            'Race-day mechanic bookings',
+            'Tubeless conversions while you wait',
         ],
         'hours'       => [
-            'Monday'    => 'Closed',
-            'Tuesday'   => '11:00 – 19:00',
-            'Wednesday' => '11:00 – 19:00',
-            'Thursday'  => '11:00 – 19:00',
-            'Friday'    => '11:00 – 20:00',
-            'Saturday'  => '10:00 – 20:00',
-            'Sunday'    => '12:00 – 17:00',
+            'Monday' => 'Closed', 'Tuesday' => 'Closed', 'Wednesday' => '10:00 – 18:00',
+            'Thursday' => '10:00 – 18:00', 'Friday' => '10:00 – 18:00',
+            'Saturday' => '09:00 – 18:00', 'Sunday' => '10:00 – 16:00',
         ],
     ],
 ];
@@ -526,141 +845,132 @@ $LOCATIONS = [
 /* ---------------------------------------------------------------------------
  * DOWNLOADABLE DOCUMENTS
  *
- * Each entry is rendered to a real PDF on demand by download.php (see
- * includes/pdf.php) — nothing binary is committed. A document either belongs
- * to a product ('product' => SKU) and shows on that product page, or is
- * site-wide ('product' => null) and shows only in the resource centre.
- *
- * 'type' and 'label' ride along on the file_download event so downloads can be
- * segmented in GA4 by what kind of document was taken.
+ * Rendered to real PDFs on demand by download.php. Plain links — downloads
+ * emit no dataLayer event on this store.
  * ------------------------------------------------------------------------- */
 $DOCUMENTS = [
-    'spec-aurora-ultrabook' => [
-        'id'      => 'spec-aurora-ultrabook',
-        'title'   => 'Aurora 14 Ultrabook — Technical Specification',
-        'label'   => 'Technical specification',
-        'type'    => 'technical_spec',
-        'product' => 'SKU-LAP-001',
-        'file'    => 'aurora-14-ultrabook-spec.pdf',
-        'summary' => 'Processor, memory, display, ports, battery and thermal design, in full.',
+    'geometry-meridian' => [
+        'id'      => 'geometry-meridian',
+        'title'   => 'Meridian AL — Geometry & Sizing',
+        'label'   => 'Geometry chart',
+        'type'    => 'geometry',
+        'product' => 'SW-BK-4100',
+        'file'    => 'switchback-meridian-geometry.pdf',
+        'summary' => 'Stack, reach and standover for all four sizes, plus how we actually recommend choosing.',
         'sections' => [
-            ['heading' => 'Processor and memory', 'body' => [
-                '- CPU: 10-core hybrid, 4 performance and 6 efficiency cores, 4.7GHz boost.',
-                '- Memory: 16GB LPDDR5-6400, soldered. Not user-upgradable.',
-                '- Storage: 512GB NVMe PCIe 4.0 in a single M.2 2280 slot, replaceable.',
+            ['heading' => 'Sizing by rider height', 'body' => [
+                '- S: 165-172 cm. Stack 570 mm, reach 378 mm, standover 762 mm.',
+                '- M: 172-179 cm. Stack 589 mm, reach 388 mm, standover 785 mm.',
+                '- L: 179-186 cm. Stack 608 mm, reach 398 mm, standover 806 mm.',
+                '- XL: 186-194 cm. Stack 627 mm, reach 410 mm, standover 828 mm.',
             ]],
-            ['heading' => 'Display', 'body' => [
-                '- 14.0in IPS, 2880 x 1800, 120Hz variable refresh.',
-                '- 400 nits typical, 500 nits peak. 100% sRGB, 95% DCI-P3.',
-                'The panel is matte-coated. Colour calibration is applied per unit at the factory and the profile ships on the recovery partition.',
+            ['heading' => 'Choosing between two sizes', 'body' => [
+                'Height ranges overlap deliberately. If you fall between two sizes, the deciding factor is reach preference rather than height.',
+                'Choose the smaller size if you ride mostly technical terrain, want a more upright position, or are coming from a mountain bike.',
+                'Choose the larger size if you ride long distances in the drops, have a long torso relative to your height, or are coming from a road bike.',
             ]],
-            ['heading' => 'Ports and connectivity', 'body' => [
-                '- 2 x USB-C (both support 40Gbps data, DisplayPort 2.1 and 100W charging).',
-                '- 1 x USB-A 10Gbps, 1 x HDMI 2.1, 3.5mm combo audio.',
-                '- Wi-Fi 7, Bluetooth 5.4. No wired Ethernet.',
-                'Both USB-C ports are on the left side. Charging from either is identical; there is no preferred port.',
-            ]],
-            ['heading' => 'Power and thermals', 'body' => [
-                'Battery is 61Wh, rated 14 hours of mixed use and 11 hours of sustained video playback. Supplied charger is 65W USB-C PD; the machine will charge from any PD source at 30W or above, more slowly.',
-                'Sustained load runs the fans to 38dBA at one metre. The chassis is rated for a 35C ambient; above that the CPU will hold a lower boost clock by design rather than throttling abruptly.',
+            ['heading' => 'Shared geometry', 'body' => [
+                'Head angle 70.5 degrees across all sizes. Seat angle 73.5 degrees. Bottom bracket drop 72 mm at 650b.',
+                'Chainstay length 430 mm on S and M, 435 mm on L and XL, to keep weight distribution consistent across the range.',
             ]],
         ],
     ],
-
-    'quickstart-halcyon-x5' => [
-        'id'      => 'quickstart-halcyon-x5',
-        'title'   => 'Halcyon X5 Smartphone — Quick Start Guide',
-        'label'   => 'Quick start guide',
-        'type'    => 'quick_start',
-        'product' => 'SKU-PHN-004',
-        'file'    => 'halcyon-x5-quick-start.pdf',
-        'summary' => 'First boot, transferring your data, eSIM setup and the settings worth changing on day one.',
-        'sections' => [
-            ['heading' => 'First boot', 'body' => [
-                'Charge to at least 30% before the first start — the setup process will not begin below 15%. Hold the side button for three seconds to power on.',
-                'Setup will ask for a Wi-Fi network before it offers a data transfer. Skipping Wi-Fi is possible but the transfer step will then be unavailable until you finish setup.',
-            ]],
-            ['heading' => 'Moving from another phone', 'body' => [
-                '- From another Halcyon device: hold the two phones within 10cm and follow the prompt.',
-                '- From an Android device: use the supplied USB-C to USB-C cable.',
-                '- From an iPhone: install the Halcyon Move app on the iPhone first, then choose "Transfer from iOS" during setup.',
-                'A transfer moves messages, contacts, photos and app data where the app supports it. It does not move saved passwords or two-factor authenticator seeds; export those separately before you wipe the old device.',
-            ]],
-            ['heading' => 'eSIM', 'body' => [
-                'The X5 has one physical nano-SIM tray and two eSIM slots, with any two active at once. Scan the QR code your carrier provided under Settings > Network > Add eSIM.',
-                'Keep the activation code. Removing an eSIM profile from the phone does not release it at the carrier, and re-adding it usually needs the original code.',
-            ]],
-            ['heading' => 'Worth changing on day one', 'body' => [
-                '- Battery > Charge limit: capping at 85% materially extends cell life if you mostly charge overnight.',
-                '- Display > Refresh rate: adaptive is the default; locking to 60Hz gains roughly 90 minutes of screen time.',
-                '- Privacy > App permissions: review location access, which several preinstalled apps request as "always".',
-            ]],
-        ],
-    ],
-
-    'warranty-sonik-nc700' => [
-        'id'      => 'warranty-sonik-nc700',
-        'title'   => 'Sonik NC700 Headphones — Warranty Terms',
-        'label'   => 'Warranty terms',
-        'type'    => 'warranty',
-        'product' => 'SKU-HPN-007',
-        'file'    => 'sonik-nc700-warranty.pdf',
-        'summary' => 'What the two-year cover includes, what it excludes, and how to open a claim.',
-        'sections' => [
-            ['heading' => 'Cover', 'body' => [
-                'Two years from the date of purchase against manufacturing defects, including drivers, the active noise cancellation module, the charging port and the folding hinges.',
-                'Cover is against defects, not wear. Earpad foam and the headband cushion are consumables and are excluded after 90 days.',
-            ]],
-            ['heading' => 'Battery', 'body' => [
-                'The battery is covered for two years against failure to charge, and for 18 months against capacity falling below 70% of the rated 30 hours. Capacity claims require a diagnostic report, which any service centre can generate in about ten minutes.',
-            ]],
-            ['heading' => 'Exclusions', 'body' => [
-                '- Liquid damage. These headphones carry no IP rating.',
-                '- Damage from a drop or crush, including cracked hinges with matching case damage.',
-                '- Units opened by anyone other than an authorised service centre.',
-                '- Cosmetic wear that does not affect function.',
-            ]],
-            ['heading' => 'Making a claim', 'body' => [
-                'Contact the store with your order number. You do not need the original packaging, but you do need proof of purchase — the order confirmation email is sufficient.',
-                'Approved claims are repaired or replaced within 14 working days. Replacements may be refurbished units of equal or better condition; the remaining warranty carries over rather than restarting.',
-            ]],
-        ],
-    ],
-
-    'compatibility-matrix' => [
-        'id'      => 'compatibility-matrix',
-        'title'   => 'Accessory & Charger Compatibility Matrix',
-        'label'   => 'Compatibility matrix',
-        'type'    => 'compatibility_guide',
+    'service-schedule' => [
+        'id'      => 'service-schedule',
+        'title'   => 'Service Schedule & Torque Values',
+        'label'   => 'Service schedule',
+        'type'    => 'manual',
         'product' => null,
-        'file'    => 'volt-and-vector-compatibility-matrix.pdf',
-        'summary' => 'Which chargers, cables, docks and audio accessories work with which devices.',
+        'file'    => 'switchback-service-schedule.pdf',
+        'summary' => 'What to check when, and the torque figure for every fastener we would rather you did not overtighten.',
         'sections' => [
-            ['heading' => 'Charging', 'body' => [
-                'Every device in the range charges over USB-C Power Delivery. Wattage determines speed, never compatibility — a 30W charger will run a laptop, just slowly.',
-                '- Laptops: 65W recommended, 45W minimum for charging under load.',
-                '- Phones and tablets: 30W reaches the rated fast-charge speed. Higher does nothing.',
-                '- Headphones and watches: any wattage. These negotiate down to 5W regardless.',
+            ['heading' => 'Every ride', 'body' => [
+                'Tyre pressure, quick release or thru-axle security, brake lever feel.',
+                'Thirty seconds. This is the check that prevents most incidents.',
             ]],
-            ['heading' => 'Video output', 'body' => [
-                'USB-C video output requires DisplayPort Alt Mode, which the laptops and tablets have and the phones do not. A USB-C hub with an HDMI port will not produce a picture from a phone; this is a limitation of the phone, not the hub.',
-                'The 4K monitor accepts one 4K120 input over DisplayPort 2.1 or two 4K60 inputs over HDMI 2.1 simultaneously.',
+            ['heading' => 'Every month', 'body' => [
+                'Chain wear with a gauge. Replace at 0.5% for 12-speed, 0.75% for anything wider.',
+                'Brake pad depth, rotor condition, cable or hose routing.',
+                'Bolt check: bottle cages, rack mounts, stem faceplate, saddle rails.',
             ]],
-            ['heading' => 'Audio', 'body' => [
-                'All audio products support Bluetooth 5.3 with SBC and AAC. The higher-bandwidth LDAC and aptX codecs are supported by the headphones and the phones, but not by the laptops, which will fall back to AAC automatically.',
-                'Multipoint pairing (two devices at once) is available on the NC700 headphones only.',
+            ['heading' => 'Torque values', 'body' => [
+                '- Stem faceplate: 5 Nm, in a cross pattern, in stages.',
+                '- Stem steerer clamp: 5 Nm.',
+                '- Seatpost clamp: 5 Nm for alloy, 4 Nm for carbon posts.',
+                '- Saddle rail clamp: 6 Nm.',
+                '- Disc rotor bolts: 4 Nm, Torx T25.',
+                '- Cassette lockring: 40 Nm.',
+                '- Pedals: 35 Nm, greased threads.',
+                'Anything carbon: use a torque driver, not judgement. Carbon fails suddenly.',
             ]],
         ],
     ],
-
+    'sizing-apparel' => [
+        'id'      => 'sizing-apparel',
+        'title'   => 'Apparel Sizing Guide',
+        'label'   => 'Sizing guide',
+        'type'    => 'sizing',
+        'product' => 'SW-AP-6120',
+        'file'    => 'switchback-apparel-sizing.pdf',
+        'summary' => 'Chest, waist and inseam measurements for every size, in both cuts.',
+        'sections' => [
+            ['heading' => 'How to measure', 'body' => [
+                'Measure over a base layer, not over a jacket, and not bare. Keep the tape level and snug without compressing.',
+                'Chest at the widest point. Waist at the natural waist, not at the hip. Inseam from crotch to floor without shoes.',
+            ]],
+            ['heading' => "Men's cut", 'body' => [
+                '- XS: chest 86-91 cm, waist 71-76 cm',
+                '- S: chest 91-97 cm, waist 76-81 cm',
+                '- M: chest 97-102 cm, waist 81-86 cm',
+                '- L: chest 102-107 cm, waist 86-94 cm',
+                '- XL: chest 107-115 cm, waist 94-102 cm',
+            ]],
+            ['heading' => "Women's cut", 'body' => [
+                '- XS: chest 81-86 cm, waist 63-68 cm',
+                '- S: chest 86-91 cm, waist 68-73 cm',
+                '- M: chest 91-97 cm, waist 73-79 cm',
+                '- L: chest 97-102 cm, waist 79-86 cm',
+                '- XL: chest 102-109 cm, waist 86-94 cm',
+            ]],
+            ['heading' => 'Between sizes', 'body' => [
+                'Bib shorts: size down. The chamois should be held firmly in place and the fabric is designed to be under tension.',
+                'Shells and jackets: size up if you intend to layer underneath, otherwise take your chest measurement.',
+            ]],
+        ],
+    ],
+    'team-pack' => [
+        'id'      => 'team-pack',
+        'title'   => 'Club, Team & Trade Pack',
+        'label'   => 'Team pack',
+        'type'    => 'trade',
+        'product' => null,
+        'file'    => 'switchback-team-pack.pdf',
+        'summary' => 'Group pricing tiers, custom apparel minimums and lead times, and what account riders get.',
+        'sections' => [
+            ['heading' => 'Group pricing', 'body' => [
+                'Accounts open at eight riders. Discount tiers step at 8, 20, 50 and 120 riders and are reviewed each season against actual spend.',
+                'There is no minimum spend commitment and no exclusivity requirement.',
+            ]],
+            ['heading' => 'Custom apparel', 'body' => [
+                'Minimum twenty units per garment. Six week lead time from artwork approval, eight during the January to March peak.',
+                'Design support is included. We will not charge you for artwork revisions.',
+            ]],
+            ['heading' => 'What account riders get', 'body' => [
+                '- Priority workshop booking through race season.',
+                '- Free race-day mechanic support at two events per season.',
+                '- Demo fleet access for club test days.',
+                '- Crash replacement pricing on frames and wheels.',
+            ]],
+        ],
+    ],
     'catalogue-current' => [
         'id'      => 'catalogue-current',
-        'title'   => 'Volt & Vector — Product Catalogue',
-        'label'   => 'Product catalogue',
+        'title'   => 'Current Range',
+        'label'   => 'Full range',
         'type'    => 'catalogue',
         'product' => null,
-        'file'    => 'volt-and-vector-catalogue.pdf',
-        'summary' => 'The full range with prices, in a printable list.',
-        'sections' => [],   // built from the live catalogue by download.php
+        'file'    => 'switchback-current-range.pdf',
+        'summary' => 'Everything in stock right now, by department, with prices and SKUs.',
+        'sections' => [],
     ],
 ];

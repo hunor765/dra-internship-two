@@ -4,9 +4,9 @@
  *
  * Just enough of the PDF spec to render a multi-page text document with a
  * heading font and a body font. It exists so download.php can hand visitors a
- * genuine .pdf without pulling in a library or committing binaries — the point
- * of the feature is the file_download event, but the file itself should still
- * open properly in a real PDF reader.
+ * genuine .pdf without pulling in a library or committing binaries. The shop
+ * hands out real reference documents rather than dead links, so they should
+ * open properly in an actual PDF reader.
  *
  * Everything is laid out in points on A4 (595 x 842).
  */

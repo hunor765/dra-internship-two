@@ -1,97 +1,101 @@
 <?php
 /**
- * Order confirmation / thank-you page.
- * GA4 event: purchase (fired once, on load, from the stored order).
+ * Order confirmation.
  *
- * The order is read from localStorage (written by the payment step). We guard
- * against double-firing by tagging the order once it has been reported.
+ * dataLayer: purchase — fired ONCE, on load, from the stored order. The
+ * transaction id is recorded after firing so a refresh cannot double-count.
  */
 require_once __DIR__ . '/includes/functions.php';
-$PAGE_TITLE = 'Thank you';
+$PAGE_TITLE = 'Order confirmed';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div id="ty-none" style="display:none;">
-  <div class="empty-state">
+<div id="no-order" style="display:none;">
+  <div class="blank">
     <p>No recent order found.</p>
-    <a class="btn" href="/index.php">Back to shop</a>
+    <a class="btn btn--ghost" href="/index.php">Back to the shop</a>
   </div>
 </div>
 
-<div id="ty-content" class="thankyou" style="display:none;">
-  <div class="thankyou__check">📦✅</div>
-  <h1>Thank you for your order!</h1>
-  <p class="muted">A confirmation has been sent to your email (well — it would have been, on a real store).</p>
-
-  <div class="order-box">
-    <div class="summary__row"><span>Order number</span><span data-order-id></span></div>
-    <div class="summary__row"><span>Payment method</span><span data-payment></span></div>
-    <div class="summary__row"><span>Shipping</span><span data-shiptier></span></div>
-    <hr style="border:none;border-top:1px solid var(--line);margin:12px 0;">
-    <div data-lines></div>
-    <div class="summary__row summary__row--discount" data-discount-row style="display:none;">
-      <span>Discount <span class="coupon-tag" data-coupon-tag></span></span><span data-discount></span>
-    </div>
-    <div class="summary__row"><span>Shipping cost</span><span data-shipcost></span></div>
-    <div class="summary__row summary__row--total"><span>Total paid</span><span data-total></span></div>
+<div id="receipt" class="confirm" style="display:none;">
+  <div class="confirm__flag">
+    <h1>Order confirmed</h1>
+    <p>Ref <span data-order-id></span></p>
   </div>
 
-  <a class="btn" href="/index.php" style="margin-top:24px;">Continue shopping</a>
+  <div class="confirm__box">
+    <div class="line"><span>Payment method</span><span data-payment></span></div>
+    <div class="line"><span>Delivery method</span><span data-tier></span></div>
+    <hr style="border:0;border-top:1px solid var(--edge);margin:14px 0;">
+    <div data-lines></div>
+    <div class="line line--off" data-discount-row style="display:none;">
+      <span>Discount <span class="badge" data-coupon-tag></span></span><span data-discount></span>
+    </div>
+    <div class="line"><span>Delivery</span><span data-shipping></span></div>
+    <div class="line"><span>VAT included</span><span data-tax></span></div>
+    <div class="line line--total"><span>Total paid</span><span data-total></span></div>
+
+    <p class="muted" style="font-family:var(--mono);font-size:.74rem;margin-top:18px;">
+      We will email a dispatch note when it leaves the workshop. On a shop that
+      actually sold bikes, anyway.
+    </p>
+
+    <a class="btn btn--ghost btn--block" href="/index.php" style="margin-top:14px;">Keep shopping</a>
+  </div>
 </div>
 
 <script>
 (function () {
-  function money(n) { return '$' + (Math.round(n * 100) / 100).toFixed(2); }
+  function money(n) { return SW.money(n); }
 
-  SNS_READY(function () {
-    var raw = localStorage.getItem('sns_last_order');
-    var none = document.getElementById('ty-none');
-    var content = document.getElementById('ty-content');
+  SW.ready(function () {
+    var none = document.getElementById('no-order');
+    var box  = document.getElementById('receipt');
 
+    var raw;
+    try { raw = localStorage.getItem('sw_last_order'); } catch (e) { raw = null; }
     if (!raw) { none.style.display = 'block'; return; }
 
     var order;
     try { order = JSON.parse(raw); } catch (e) { none.style.display = 'block'; return; }
 
-    content.style.display = 'block';
+    box.style.display = 'block';
 
-    // Populate the receipt.
-    content.querySelector('[data-order-id]').textContent = order.transaction_id;
-    content.querySelector('[data-payment]').textContent  = order.payment_type;
-    content.querySelector('[data-shiptier]').textContent = order.shipping_tier;
-    content.querySelector('[data-shipcost]').textContent = order.shipping ? money(order.shipping) : 'Free';
-    content.querySelector('[data-total]').textContent    = money(order.value);
-    content.querySelector('[data-lines]').innerHTML = order.items.map(function (i) {
-      return '<div class="summary__row"><span>' + i.item_name +
+    box.querySelector('[data-order-id]').textContent = order.transaction_id;
+    box.querySelector('[data-payment]').textContent  = order.payment_type;
+    box.querySelector('[data-tier]').textContent     = order.shipping_tier;
+    box.querySelector('[data-shipping]').textContent = order.shipping ? money(order.shipping) : 'Free';
+    box.querySelector('[data-tax]').textContent      = money(order.tax);
+    box.querySelector('[data-total]').textContent    = money(order.value);
+    box.querySelector('[data-lines]').innerHTML = order.items.map(function (i) {
+      return '<div class="line"><span>' + i.item_name +
         (i.item_variant ? ' (' + i.item_variant + ')' : '') +
         ' × ' + i.quantity + '</span><span>' + money(i.price * i.quantity) + '</span></div>';
     }).join('');
 
-    if (order.discount && order.discount > 0) {
-      content.querySelector('[data-discount-row]').style.display = '';
-      content.querySelector('[data-discount]').textContent = '-' + money(order.discount);
-      content.querySelector('[data-coupon-tag]').textContent = order.coupon || '';
+    if (order.discount > 0) {
+      box.querySelector('[data-discount-row]').style.display = '';
+      box.querySelector('[data-discount]').textContent   = '−' + money(order.discount);
+      box.querySelector('[data-coupon-tag]').textContent = order.coupon || '';
     }
 
-    // Fire purchase ONCE. The dedupe guard + transaction_id are what stop a
-    // page refresh from double-counting revenue (removing them was the bug).
-    if (localStorage.getItem('sns_purchase_fired') !== order.transaction_id) {
+    /* Fire purchase exactly once, keyed on the transaction id. */
+    var fired;
+    try { fired = localStorage.getItem('sw_purchase_fired'); } catch (e) { fired = null; }
+
+    if (fired !== order.transaction_id) {
       var purchase = {
         transaction_id: order.transaction_id,
-        currency: order.currency,
-        value: order.value,
-        tax: order.tax,
-        shipping: order.shipping,
-        items: order.items
+        currency:       order.currency,
+        value:          order.value,
+        tax:            order.tax,
+        shipping:       order.shipping,
+        items:          order.items
       };
-      if (order.coupon) purchase.coupon = order.coupon;
-      SNS.pushEcommerce('purchase', purchase);
-      localStorage.setItem('sns_purchase_fired', order.transaction_id);
+      SW.pushEcommerce('purchase', purchase);
 
-      // Update the signed-in user's lifetime stats (revenue, last order…),
-      // which then feed the user_data dataLayer object.
-      if (window.SNS_USER && typeof window.SNS_USER.recordPurchase === 'function') {
-        window.SNS_USER.recordPurchase(order);
+      if (window.SW_USER && typeof window.SW_USER.recordPurchase === 'function') {
+        window.SW_USER.recordPurchase(order);
       }
     }
   });

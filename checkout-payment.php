@@ -1,168 +1,203 @@
 <?php
 /**
- * Checkout — Step 2: Payment (separate page from shipping).
- * Payment options include Cash on Delivery (the default).
- * GA4 event: add_payment_info (on "Place order"). We then build the order,
- * stash it in localStorage and forward to the thank-you page, which fires
- * the purchase event.
+ * Checkout stage 2 — payment.
+ *
+ * dataLayer: add_payment_info on "Place order". The order is then built,
+ * stashed in localStorage and handed to thank-you.php, which fires purchase.
  */
 require_once __DIR__ . '/includes/functions.php';
-$PAGE_TITLE = 'Checkout · Payment';
+$PAGE_TITLE = 'Checkout — Payment';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="steps">
-  <span class="is-done">1 · Shipping ✓</span>
-  <span class="is-current">2 · Payment</span>
-  <span>3 · Confirmation</span>
+<div class="stages">
+  <span class="is-past">01 — Delivery ✓</span>
+  <span class="is-now">02 — Payment</span>
+  <span>03 — Confirmed</span>
 </div>
 
-<h1>Payment</h1>
-
-<div id="checkout-empty" style="display:none;">
-  <div class="empty-state">
-    <p>Your cart is empty — nothing to pay for.</p>
-    <a class="btn" href="/index.php">Back to shop</a>
+<div id="empty-state" style="display:none;">
+  <div class="blank">
+    <p>Your cart is empty.</p>
+    <a class="btn btn--ghost" href="/index.php">Back to the shop</a>
   </div>
 </div>
 
-<form id="payment-form" class="checkout-layout" style="display:none;">
-  <div class="form-card">
-    <h3 style="margin-top:0;">Choose a payment method</h3>
+<form id="pay-form" class="split" style="display:none;">
+  <div class="form-panel">
+    <h3>Payment method</h3>
 
-    <label class="pay-option is-selected" data-pay-option>
-      <input type="radio" name="payment_type" value="Cash on Delivery" checked>
-      <div>
-        <div class="pay-option__title">💵 Cash on Delivery</div>
-        <div class="muted">Pay with cash when your order arrives. No card needed.</div>
-      </div>
+    <label class="pick is-on" data-pay-option>
+      <input type="radio" name="payment_type" value="iDEAL" checked>
+      <span>
+        <span class="pick__t">iDEAL</span><br>
+        <span class="pick__d">Straight from your Dutch bank account. Most popular here by a distance.</span>
+      </span>
     </label>
 
-    <label class="pay-option" data-pay-option>
+    <label class="pick" data-pay-option>
       <input type="radio" name="payment_type" value="Credit Card">
-      <div>
-        <div class="pay-option__title">💳 Credit / Debit Card</div>
-        <div class="muted">Visa, Mastercard, Amex (dummy — enter anything).</div>
-      </div>
+      <span>
+        <span class="pick__t">Credit or debit card</span><br>
+        <span class="pick__d">Visa, Mastercard. Dummy form — type anything.</span>
+      </span>
+    </label>
+
+    <label class="pick" data-pay-option>
+      <input type="radio" name="payment_type" value="Bancontact">
+      <span>
+        <span class="pick__t">Bancontact</span><br>
+        <span class="pick__d">For our Belgian customers.</span>
+      </span>
+    </label>
+
+    <label class="pick" data-pay-option>
+      <input type="radio" name="payment_type" value="Klarna">
+      <span>
+        <span class="pick__t">Klarna — pay in 3</span><br>
+        <span class="pick__d">Three interest-free instalments. Available over <?= money(100) ?>.</span>
+      </span>
     </label>
 
     <div id="card-fields" style="display:none;margin-top:8px;">
-      <div class="form-grid">
-        <div class="field field--full"><label>Card number</label><input value="4242 4242 4242 4242"></div>
-        <div class="field"><label>Expiry</label><input value="12 / 29"></div>
-        <div class="field"><label>CVC</label><input value="123"></div>
+      <div class="pair">
+        <div class="field field--wide"><label for="p-num">Card number</label><input id="p-num" value="4242 4242 4242 4242"></div>
+        <div class="field"><label for="p-exp">Expiry</label><input id="p-exp" value="09 / 29"></div>
+        <div class="field"><label for="p-cvc">CVC</label><input id="p-cvc" value="123"></div>
       </div>
     </div>
   </div>
 
-  <aside class="summary">
-    <h3>Order summary</h3>
-    <div data-summary-lines></div>
-    <div class="summary__row"><span>Subtotal</span><span data-subtotal>$0.00</span></div>
-    <div class="summary__row summary__row--discount" data-discount-row style="display:none;">
-      <span>Discount <span class="coupon-tag" data-coupon-tag></span></span><span data-discount>-$0.00</span>
+  <aside class="box">
+    <p class="box__head">Order summary</p>
+    <div class="box__body">
+      <div data-summary-lines></div>
+      <div class="line"><span>Subtotal</span><span data-subtotal>—</span></div>
+      <div class="line line--off" data-discount-row style="display:none;">
+        <span>Discount <span class="badge" data-coupon-tag></span></span><span data-discount>—</span>
+      </div>
+      <div class="line"><span>Delivery (<span data-tier>Standard</span>)</span><span data-shipping>Free</span></div>
+      <div class="line"><span>VAT (21%, incl.)</span><span data-tax>—</span></div>
+      <div class="line line--total"><span>Total</span><span data-total>—</span></div>
+      <button type="submit" class="btn btn--key btn--block" style="margin-top:18px;">Place order</button>
+      <a class="btn btn--ghost btn--block" href="/checkout-shipping.php" style="margin-top:8px;">Back to delivery</a>
     </div>
-    <div class="summary__row"><span>Shipping (<span data-tier>Standard</span>)</span><span data-shipping>Free</span></div>
-    <div class="summary__row summary__row--total"><span>Total</span><span data-total>$0.00</span></div>
-    <button type="submit" class="btn btn--clay btn--block" style="margin-top:16px;">Place order</button>
-    <a class="btn btn--ghost btn--block" href="/checkout-shipping.php" style="margin-top:10px;">Back to shipping</a>
   </aside>
 </form>
 
 <script>
 (function () {
-  var form  = document.getElementById('payment-form');
-  var empty = document.getElementById('checkout-empty');
-  var cardFields = null;
+  var form  = document.getElementById('pay-form');
+  var empty = document.getElementById('empty-state');
+  var cardFields;
 
-  function money(n) { return '$' + (Math.round(n * 100) / 100).toFixed(2); }
-  function tier()   { return localStorage.getItem('sns_shipping_tier') || 'Standard'; }
-  function shippingCost() { return tier() === 'Express' ? 6.90 : 0; }
+  var EXPRESS = 14.50, STANDARD = 6.95, FREE_OVER = 120;
+  var VAT_RATE = 0.21;   // Dutch VAT, already included in the displayed prices.
+
+  function money(n) { return SW.money(n); }
+  function tier()   { try { return localStorage.getItem('sw_shipping_tier') || 'Standard'; } catch (e) { return 'Standard'; } }
+
+  function shipCost(afterDiscount) {
+    var t = tier();
+    if (t === 'Express') { return EXPRESS; }
+    if (t === 'Click and Collect') { return 0; }
+    return afterDiscount >= FREE_OVER ? 0 : STANDARD;
+  }
+  function payType() { var s = form.querySelector('input[name="payment_type"]:checked'); return s ? s.value : 'iDEAL'; }
+
+  /* Prices are VAT-inclusive, so the tax figure reported to GA4 is the VAT
+     component already contained in the total, not an amount added on top. */
+  function vatWithin(grossTotal) {
+    return SW.round2(grossTotal - (grossTotal / (1 + VAT_RATE)));
+  }
 
   function renderSummary() {
-    var cart = SNS.getCart();
+    var cart = SW.getCart();
     form.querySelector('[data-summary-lines]').innerHTML = cart.map(function (i) {
-      return '<div class="summary__row"><span>' + i.item_name +
+      return '<div class="line"><span>' + i.item_name +
         (i.item_variant ? ' (' + i.item_variant + ')' : '') +
         ' × ' + i.quantity + '</span><span>' + money(i.price * i.quantity) + '</span></div>';
     }).join('');
-    var t = SNS.orderTotals(cart);
-    var ship = shippingCost();
-    form.querySelector('[data-tier]').textContent = tier();
+
+    var t     = SW.orderTotals(cart);
+    var ship  = shipCost(t.total);
+    var gross = SW.round2(t.total + ship);
+
+    form.querySelector('[data-tier]').textContent     = tier();
     form.querySelector('[data-subtotal]').textContent = money(t.subtotal);
+
     var dr = form.querySelector('[data-discount-row]');
     if (t.discount > 0) {
       dr.style.display = '';
-      form.querySelector('[data-discount]').textContent = '-' + money(t.discount);
+      form.querySelector('[data-discount]').textContent   = '−' + money(t.discount);
       form.querySelector('[data-coupon-tag]').textContent = t.couponCode || '';
     } else {
       dr.style.display = 'none';
     }
+
     form.querySelector('[data-shipping]').textContent = ship ? money(ship) : 'Free';
-    form.querySelector('[data-total]').textContent = money(t.total + ship);
+    form.querySelector('[data-tax]').textContent      = money(vatWithin(gross));
+    form.querySelector('[data-total]').textContent    = money(gross);
   }
 
-  SNS_READY(function () {
-    var cart = SNS.getCart();
+  SW.ready(function () {
+    var cart = SW.getCart();
     if (!cart.length) { empty.style.display = 'block'; return; }
+
     form.style.display = 'grid';
     cardFields = document.getElementById('card-fields');
     renderSummary();
 
     form.querySelectorAll('[data-pay-option]').forEach(function (opt) {
       opt.addEventListener('click', function () {
-        form.querySelectorAll('[data-pay-option]').forEach(function (o) { o.classList.remove('is-selected'); });
-        opt.classList.add('is-selected');
-        var isCard = form.querySelector('input[name="payment_type"]:checked').value === 'Credit Card';
-        cardFields.style.display = isCard ? 'block' : 'none';
+        form.querySelectorAll('[data-pay-option]').forEach(function (o) { o.classList.remove('is-on'); });
+        opt.classList.add('is-on');
+        cardFields.style.display = payType() === 'Credit Card' ? 'block' : 'none';
       });
     });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var cart = SNS.getCart();
-      if (!cart.length) return;
 
-      var paymentType = form.querySelector('input[name="payment_type"]:checked').value;
-      var t = SNS.orderTotals(cart);
-      var ship = shippingCost();
+      var cart = SW.getCart();
+      if (!cart.length) { return; }
 
-      // add_payment_info — routed through SNS.pushEcommerce so it clears the
-      // previous ecommerce object, waits for the GTM readiness gate and sends a
-      // numeric value (a raw dataLayer.push here was the injected bug).
-      var payPayload = {
-        currency: SNS.currency,
-        value: t.total,
-        payment_type: paymentType,
-        items: cart
+      var method = payType();
+      var t      = SW.orderTotals(cart);
+      var ship   = shipCost(t.total);
+      var gross  = SW.round2(t.total + ship);
+
+      var payload = {
+        currency:     SW.currency,
+        value:        t.total,
+        payment_type: 'iDEAL',
+        items:        cart
       };
-      if (t.couponCode) payPayload.coupon = t.couponCode;
-      SNS.pushEcommerce('add_payment_info', payPayload);
+      if (t.couponCode) { payload.coupon = t.couponCode; }
+      SW.pushEcommerce('add_payment_info', payload);
 
-      // Build the order object that the thank-you page will use for purchase.
+      /* GA4 purchase value = discounted subtotal + shipping. VAT is already
+         inside that figure, and is reported separately as `tax`. */
       var order = {
-        transaction_id: 'SNS-' + Date.now().toString().slice(-8) + '-' + Math.floor(Math.random() * 900 + 100),
-        currency: SNS.currency,
-        value: SNS.round2(t.total + ship),    // GA4 purchase value = discounted subtotal + shipping
-        subtotal: t.subtotal,
-        discount: t.discount,
-        coupon: t.couponCode,
-        tax: 0,
-        shipping: SNS.round2(ship),
-        shipping_tier: tier(),
-        payment_type: paymentType,
-        items: cart
+        transaction_id: 'SW-' + Date.now().toString().slice(-8) + '-' + Math.floor(Math.random() * 900 + 100),
+        currency:       SW.currency,
+        value:          gross,
+        subtotal:       t.subtotal,
+        discount:       t.discount,
+        coupon:         t.couponCode,
+        tax:            vatWithin(gross),
+        shipping:       SW.round2(ship),
+        shipping_tier:  tier(),
+        payment_type:   method,
+        items:          cart
       };
 
-      localStorage.setItem('sns_last_order', JSON.stringify(order));
+      try { localStorage.setItem('sw_last_order', JSON.stringify(order)); } catch (err) {}
 
-      // Empty the cart + consume the coupon now that the order is placed.
-      SNS.clearCart();
-      SNS.setCoupon(null);
+      SW.clearCart();
+      SW.setCoupon(null);
 
-      // Route through the SPA, for the same reason as the shipping step:
-      // add_payment_info must not be racing a page unload.
-      SNS.go('/thank-you.php');
+      setTimeout(function () { window.location.href = '/thank-you.php'; }, 120);
     });
   });
 })();

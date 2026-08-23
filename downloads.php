@@ -1,70 +1,55 @@
 <?php
 /**
- * Resource centre — every downloadable document in one place.
+ * Manuals, specs and service documents.
  *
- * GA4 events:
- *   - view_document_list (on load, queued in <main> via $PAGE_DATALAYER) —
- *     a flat, non-ecommerce event carrying how many documents are on offer.
- *   - file_download (per link, fired from main.js — see wireDownloads()).
+ * No dataLayer events — GA4 defines file_download as an enhanced-measurement
+ * event, but this store's tracking spec is GA4 ecommerce plus login / logout /
+ * sign_up, so downloads stay untracked.
  */
 require_once __DIR__ . '/includes/functions.php';
+$PAGE_TITLE = 'Manuals & specs';
 
-$PAGE_TITLE = 'Downloads & resources';
-
-$siteDocs = site_documents();
-
-// Product documents, grouped so each one can be shown against its product.
+$siteDocs    = site_documents();
 $productDocs = [];
 foreach ($DOCUMENTS as $doc) {
-    if ($doc['product'] === null) {
-        continue;
-    }
+    if ($doc['product'] === null) { continue; }
     $p = get_product($doc['product']);
-    if ($p) {
-        $productDocs[] = ['doc' => $doc, 'product' => $p];
-    }
+    if ($p) { $productDocs[] = ['doc' => $doc, 'product' => $p]; }
 }
-
-$PAGE_DATALAYER = [[
-    'event'          => 'view_document_list',
-    'document_count' => count($siteDocs) + count($productDocs),
-    'document_types' => array_values(array_unique(array_map(
-        fn($d) => $d['type'],
-        $DOCUMENTS
-    ))),
-]];
 
 require __DIR__ . '/includes/header.php';
 ?>
 
-<nav class="breadcrumb"><a href="/index.php">Home</a> / Downloads</nav>
+<nav class="trail"><a href="/index.php">Home</a> / Manuals</nav>
 
-<h1>Downloads &amp; resources</h1>
-<p class="muted" style="max-width:62ch;">
-  Guides, specifications and reference material. Every file is a PDF, generated
-  on request — each download pushes a <code>file_download</code> event to the
-  dataLayer carrying the file name, extension and document type.
+<div class="bar">
+  <h1>Manuals &amp; specs</h1>
+  <span class="bar__note"><?= count($DOCUMENTS) ?> documents · PDF</span>
+</div>
+<p class="muted" style="max-width:62ch;margin-bottom:30px;">
+  Geometry charts, torque values, sizing and the team pack. Every file is a PDF
+  generated on request — nothing binary lives in this repo.
 </p>
 
 <?php if ($siteDocs): ?>
-<section class="doc-section" style="margin-top:36px;">
-  <div class="section-head"><h2>Store guides</h2></div>
+<section>
+  <div class="bar" style="border-top-width:1px;"><h2 style="font-size:1.1rem;">General</h2></div>
   <?= render_document_links($siteDocs) ?>
 </section>
 <?php endif; ?>
 
 <?php if ($productDocs): ?>
-<section class="doc-section" style="margin-top:44px;">
-  <div class="section-head"><h2>Product documents</h2></div>
+<section style="margin-top:44px;">
+  <div class="bar" style="border-top-width:1px;"><h2 style="font-size:1.1rem;">Product documents</h2></div>
   <?php foreach ($productDocs as $entry): ?>
-    <div class="doc-group">
-      <h3 class="doc-group__title">
+    <div class="doc-set">
+      <h3 class="doc-set__title">
         <a href="/product.php?id=<?= urlencode($entry['product']['id']) ?>">
           <?= htmlspecialchars($entry['product']['name']) ?>
         </a>
-        <span class="muted"><?= htmlspecialchars($entry['product']['brand']) ?></span>
+        <span class="muted"><?= htmlspecialchars($entry['product']['id']) ?></span>
       </h3>
-      <?= render_document_links([$entry['doc']], $entry['product']) ?>
+      <?= render_document_links([$entry['doc']]) ?>
     </div>
   <?php endforeach; ?>
 </section>

@@ -1,145 +1,162 @@
 <?php
 /**
- * Checkout — Step 1: Shipping information (kept separate from payment).
- * GA4 event: add_shipping_info (on "Continue to payment").
+ * Checkout stage 1 — delivery.
+ *
+ * dataLayer: add_shipping_info on "Continue to payment", carrying the chosen
+ * tier as the GA4 shipping_tier parameter.
  */
 require_once __DIR__ . '/includes/functions.php';
-$PAGE_TITLE = 'Checkout · Shipping';
+$PAGE_TITLE = 'Checkout — Delivery';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="steps">
-  <span class="is-current">1 · Shipping</span>
-  <span>2 · Payment</span>
-  <span>3 · Confirmation</span>
+<div class="stages">
+  <span class="is-now">01 — Delivery</span>
+  <span>02 — Payment</span>
+  <span>03 — Confirmed</span>
 </div>
 
-<h1>Shipping details</h1>
-
-<div id="checkout-empty" style="display:none;">
-  <div class="empty-state">
-    <p>Your cart is empty — nothing to check out.</p>
-    <a class="btn" href="/index.php">Back to shop</a>
+<div id="empty-state" style="display:none;">
+  <div class="blank">
+    <p>Your cart is empty.</p>
+    <a class="btn btn--ghost" href="/index.php">Back to the shop</a>
   </div>
 </div>
 
-<form id="shipping-form" class="checkout-layout" style="display:none;">
-  <div class="form-card">
-    <div class="form-grid">
-      <div class="field"><label>First name</label><input name="first" value="Alex" required></div>
-      <div class="field"><label>Last name</label><input name="last" value="Rivera" required></div>
-      <div class="field field--full"><label>Email</label><input name="email" type="email" value="alex.rivera@example.com" required></div>
-      <div class="field field--full"><label>Street address</label><input name="address" value="24 Market Street" required></div>
-      <div class="field"><label>City</label><input name="city" value="Riverton" required></div>
-      <div class="field"><label>Postcode</label><input name="zip" value="RV1 2AB" required></div>
-      <div class="field field--full">
-        <label>Country</label>
-        <select name="country">
-          <option>United Kingdom</option>
-          <option>United States</option>
+<form id="ship-form" class="split" style="display:none;">
+  <div class="form-panel">
+    <h3>Delivery address</h3>
+    <div class="pair">
+      <div class="field"><label for="s-first">First name</label><input id="s-first" name="first" value="Sanne" required></div>
+      <div class="field"><label for="s-last">Last name</label><input id="s-last" name="last" value="de Vries" required></div>
+      <div class="field field--wide"><label for="s-email">Email</label><input id="s-email" name="email" type="email" value="sanne@example.com" required></div>
+      <div class="field field--wide"><label for="s-addr">Street and number</label><input id="s-addr" name="address" value="Prinsengracht 118-B" required></div>
+      <div class="field"><label for="s-city">City</label><input id="s-city" name="city" value="Amsterdam" required></div>
+      <div class="field"><label for="s-zip">Postcode</label><input id="s-zip" name="zip" value="1015 EA" required></div>
+      <div class="field field--wide">
+        <label for="s-country">Country</label>
+        <select id="s-country" name="country">
+          <option>Netherlands</option>
+          <option>Belgium</option>
           <option>Germany</option>
-          <option>Canada</option>
+          <option>France</option>
         </select>
       </div>
     </div>
 
-    <h3 style="margin-top:24px;">Shipping method</h3>
-    <label class="pay-option is-selected" data-ship-option>
-      <input type="radio" name="shipping_tier" value="Standard" data-tier="Standard" checked>
-      <div><div class="pay-option__title">Standard — Free</div>
-        <div class="muted">3–5 working days</div></div>
+    <h3 style="margin-top:26px;">Delivery method</h3>
+    <label class="pick is-on" data-ship-option>
+      <input type="radio" name="shipping_tier" value="Standard" checked>
+      <span>
+        <span class="pick__t">Standard — free over <?= money(120) ?></span><br>
+        <span class="pick__d">2–4 working days across the EU. <?= money(6.95) ?> under <?= money(120) ?>.</span>
+      </span>
     </label>
-    <label class="pay-option" data-ship-option>
-      <input type="radio" name="shipping_tier" value="Express" data-tier="Express">
-      <div><div class="pay-option__title">Express — $6.90</div>
-        <div class="muted">1–2 working days</div></div>
+    <label class="pick" data-ship-option>
+      <input type="radio" name="shipping_tier" value="Express">
+      <span>
+        <span class="pick__t">Express — <?= money(14.50) ?></span><br>
+        <span class="pick__d">Next working day to NL and BE, two days elsewhere.</span>
+      </span>
+    </label>
+    <label class="pick" data-ship-option>
+      <input type="radio" name="shipping_tier" value="Click and Collect">
+      <span>
+        <span class="pick__t">Collect from a workshop — free</span><br>
+        <span class="pick__d">Ready from 11:00 the next working day at any of our <?= count($LOCATIONS) ?> sites.</span>
+      </span>
     </label>
   </div>
 
-  <aside class="summary">
-    <h3>Order summary</h3>
-    <div data-summary-lines></div>
-    <div class="summary__row"><span>Subtotal</span><span data-subtotal>$0.00</span></div>
-    <div class="summary__row summary__row--discount" data-discount-row style="display:none;">
-      <span>Discount <span class="coupon-tag" data-coupon-tag></span></span><span data-discount>-$0.00</span>
+  <aside class="box">
+    <p class="box__head">Order summary</p>
+    <div class="box__body">
+      <div data-summary-lines></div>
+      <div class="line"><span>Subtotal</span><span data-subtotal>—</span></div>
+      <div class="line line--off" data-discount-row style="display:none;">
+        <span>Discount <span class="badge" data-coupon-tag></span></span><span data-discount>—</span>
+      </div>
+      <div class="line"><span>Delivery</span><span data-shipping>Free</span></div>
+      <div class="line line--total"><span>Total</span><span data-total>—</span></div>
+      <button type="submit" class="btn btn--key btn--block" style="margin-top:18px;">Continue to payment</button>
+      <a class="btn btn--ghost btn--block" href="/cart.php" style="margin-top:8px;">Back to cart</a>
     </div>
-    <div class="summary__row"><span>Shipping</span><span data-shipping>Free</span></div>
-    <div class="summary__row summary__row--total"><span>Total</span><span data-total>$0.00</span></div>
-    <button type="submit" class="btn btn--block" style="margin-top:16px;">Continue to payment</button>
-    <a class="btn btn--ghost btn--block" href="/cart.php" style="margin-top:10px;">Back to cart</a>
   </aside>
 </form>
 
 <script>
 (function () {
-  var form  = document.getElementById('shipping-form');
-  var empty = document.getElementById('checkout-empty');
+  var form  = document.getElementById('ship-form');
+  var empty = document.getElementById('empty-state');
 
-  function money(n) { return '$' + (Math.round(n * 100) / 100).toFixed(2); }
-  function shippingCost() {
-    var sel = form.querySelector('input[name="shipping_tier"]:checked');
-    return (sel && sel.value === 'Express') ? 6.90 : 0;
+  var EXPRESS = 14.50, STANDARD = 6.95, FREE_OVER = 120;
+
+  function money(n) { return SW.money(n); }
+  function tier()   { var s = form.querySelector('input[name="shipping_tier"]:checked'); return s ? s.value : 'Standard'; }
+
+  function shipCost(subtotalAfterDiscount) {
+    var t = tier();
+    if (t === 'Express') { return EXPRESS; }
+    if (t === 'Click and Collect') { return 0; }
+    return subtotalAfterDiscount >= FREE_OVER ? 0 : STANDARD;
   }
 
   function renderSummary() {
-    var cart = SNS.getCart();
-    var linesEl = form.querySelector('[data-summary-lines]');
-    linesEl.innerHTML = cart.map(function (i) {
-      return '<div class="summary__row"><span>' + i.item_name +
+    var cart = SW.getCart();
+    form.querySelector('[data-summary-lines]').innerHTML = cart.map(function (i) {
+      return '<div class="line"><span>' + i.item_name +
         (i.item_variant ? ' (' + i.item_variant + ')' : '') +
         ' × ' + i.quantity + '</span><span>' + money(i.price * i.quantity) + '</span></div>';
     }).join('');
-    var t = SNS.orderTotals(cart);
-    var ship = shippingCost();
+
+    var t    = SW.orderTotals(cart);
+    var ship = shipCost(t.total);
+
     form.querySelector('[data-subtotal]').textContent = money(t.subtotal);
     var dr = form.querySelector('[data-discount-row]');
     if (t.discount > 0) {
       dr.style.display = '';
-      form.querySelector('[data-discount]').textContent = '-' + money(t.discount);
+      form.querySelector('[data-discount]').textContent   = '−' + money(t.discount);
       form.querySelector('[data-coupon-tag]').textContent = t.couponCode || '';
     } else {
       dr.style.display = 'none';
     }
     form.querySelector('[data-shipping]').textContent = ship ? money(ship) : 'Free';
-    form.querySelector('[data-total]').textContent = money(t.total + ship);
+    form.querySelector('[data-total]').textContent    = money(t.total + ship);
   }
 
-  SNS_READY(function () {
-    var cart = SNS.getCart();
+  SW.ready(function () {
+    var cart = SW.getCart();
     if (!cart.length) { empty.style.display = 'block'; return; }
+
     form.style.display = 'grid';
     renderSummary();
 
-    // Highlight selected shipping option + recompute totals.
     form.querySelectorAll('[data-ship-option]').forEach(function (opt) {
       opt.addEventListener('click', function () {
-        form.querySelectorAll('[data-ship-option]').forEach(function (o) { o.classList.remove('is-selected'); });
-        opt.classList.add('is-selected');
+        form.querySelectorAll('[data-ship-option]').forEach(function (o) { o.classList.remove('is-on'); });
+        opt.classList.add('is-on');
         setTimeout(renderSummary, 0);
       });
     });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var tier = form.querySelector('input[name="shipping_tier"]:checked').value;
 
-      // Persist chosen tier so the payment + purchase steps can reuse it.
-      localStorage.setItem('sns_shipping_tier', tier);
+      var chosen = tier();
+      try { localStorage.setItem('sw_shipping_tier', chosen); } catch (err) {}
 
-      var t = SNS.orderTotals(SNS.getCart());
+      var t = SW.orderTotals(SW.getCart());
       var payload = {
-        currency: SNS.currency,
-        value: t.total,
-        shipping_tier: tier,
-        items: SNS.getCart()
+        currency: SW.currency,
+        value:    t.total,
+        items:    SW.getCart()
       };
-      if (t.couponCode) payload.coupon = t.couponCode;
-      SNS.pushEcommerce('add_shipping_info', payload);
+      if (t.couponCode) { payload.coupon = t.couponCode; }
+      SW.pushEcommerce('add_shipping_info', payload);
 
-      // Route through the SPA. The old hard redirect started unloading the
-      // page while add_shipping_info was still queued behind the GTM
-      // readiness gate, which is exactly how that event goes missing.
-      SNS.go('/checkout-payment.php');
+      /* Let the push reach GTM before the browser unloads this document. */
+      setTimeout(function () { window.location.href = '/checkout-payment.php'; }, 120);
     });
   });
 })();

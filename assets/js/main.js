@@ -420,11 +420,24 @@
   /* ======================================================================
    * Binders
    * ==================================================================== */
+  /* Bind-once guard.
+   *
+   * Page scripts render their own card grids and call SW.bindCards() on them;
+   * initPage() then sweeps the whole document. Without this, anything caught
+   * by both passes would fire its event twice. */
+  function bindOnce(el, key) {
+    var flag = '__sw_' + key;
+    if (el[flag]) { return false; }
+    el[flag] = true;
+    return true;
+  }
+
   function bindProductControls(root) {
     root = root || document;
 
     /* Add to cart */
     root.querySelectorAll('[data-add-to-cart]').forEach(function (btn) {
+      if (!bindOnce(btn, 'cart')) { return; }
       btn.addEventListener('click', function () {
         var item = itemFromEl(btn);
         if (!item) { return; }
@@ -457,6 +470,7 @@
       }
 
       reflect();
+      if (!bindOnce(btn, 'wish')) { return; }
       if (scope) {
         scope.querySelectorAll('[data-variant-select],[data-config-option]').forEach(function (sel) {
           sel.addEventListener('change', reflect);
@@ -473,6 +487,7 @@
 
     /* Card clicks — select_item, then the navigation proceeds normally. */
     root.querySelectorAll('[data-select-item]').forEach(function (link) {
+      if (!bindOnce(link, 'select')) { return; }
       link.addEventListener('click', function () {
         var item = itemFromEl(link);
         if (item) { selectItem(item); }
@@ -481,6 +496,7 @@
 
     /* Promotion clicks — select_promotion */
     root.querySelectorAll('[data-select-promotion]').forEach(function (link) {
+      if (!bindOnce(link, 'promo')) { return; }
       link.addEventListener('click', function () {
         var promo;
         try { promo = JSON.parse(link.getAttribute('data-promotion')); }

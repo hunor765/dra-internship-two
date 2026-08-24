@@ -158,7 +158,7 @@ require __DIR__ . '/includes/header.php';
     }
   };
 
-  SW.ready(function () {
+  SW_READY(function () {
     renderCart();
 
     var cart = SW.getCart();

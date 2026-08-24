@@ -190,7 +190,7 @@ require __DIR__ . '/includes/header.php';
     });
   }
 
-  SW.ready(render);
+  SW_READY(render);
 })();
 </script>
 

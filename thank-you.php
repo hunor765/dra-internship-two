@@ -48,7 +48,7 @@ require __DIR__ . '/includes/header.php';
 (function () {
   function money(n) { return SW.money(n); }
 
-  SW.ready(function () {
+  SW_READY(function () {
     var none = document.getElementById('no-order');
     var box  = document.getElementById('receipt');
 

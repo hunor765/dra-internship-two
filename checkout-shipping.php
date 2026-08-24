@@ -125,7 +125,7 @@ require __DIR__ . '/includes/header.php';
     form.querySelector('[data-total]').textContent    = money(t.total + ship);
   }
 
-  SW.ready(function () {
+  SW_READY(function () {
     var cart = SW.getCart();
     if (!cart.length) { empty.style.display = 'block'; return; }
 

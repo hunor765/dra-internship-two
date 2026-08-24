@@ -89,7 +89,7 @@ require __DIR__ . '/includes/header.php';
     SW.bindCards(root);
   }
 
-  SW.ready(function () {
+  SW_READY(function () {
     render();
 
     var wl = SW.getWishlist();

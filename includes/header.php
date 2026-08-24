@@ -57,6 +57,23 @@ $GTM_ID = 'GTM-5GH7K454';
      no ecommerce event goes out before GTM can receive it. */
   window.SW_PENDING_EVENTS = window.SW_PENDING_EVENTS || [];
 
+  /* ------------------------------------------------------------------
+     Page-ready hook.
+
+     Inline page scripts (cart, checkout, account, wishlist, thank-you) run
+     while the body is still parsing — which is BEFORE assets/js/main.js
+     loads at the end of the document. They therefore cannot touch window.SW
+     or window.SW_USER at parse time. They register through this instead, and
+     the callback runs on DOMContentLoaded, by which point both exist.
+     ------------------------------------------------------------------ */
+  window.SW_READY = function (fn) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn);
+    } else {
+      fn();
+    }
+  };
+
   /* Consent Mode v2 defaults, set BEFORE gtm.js so the container starts
      denied. assets/js/consent.js flips them with a standard
      gtag('consent','update') call — a consent COMMAND, not a named event,
